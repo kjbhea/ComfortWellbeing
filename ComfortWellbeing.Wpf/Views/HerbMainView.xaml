@@ -243,15 +243,23 @@
                             <ui:DataGrid Style="{StaticResource ListGrid}"
                                       ItemsSource="{Binding Receipts}"
                                       SelectedItem="{Binding SelectedReceipt}">
-                                <ui:DataGrid.RowStyle>
-                                    <Style TargetType="DataGridRow" BasedOn="{StaticResource DefaultDataGridRowStyle}">
+                                <ui:DataGrid.Resources>
+                                    <!-- 취소된 영수/취소분은 빨간색. WPF-UI 셀 텍스트 스타일이 글자색을 직접 지정하므로 행이 아닌 셀 텍스트에 적용 -->
+                                    <Style x:Key="RcpCenter" TargetType="TextBlock" BasedOn="{StaticResource CenterCell}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsCanceled}" Value="True">
                                                 <Setter Property="Foreground" Value="#D13438" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
-                                </ui:DataGrid.RowStyle>
+                                    <Style x:Key="RcpRight" TargetType="TextBlock" BasedOn="{StaticResource RightCell}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsCanceled}" Value="True">
+                                                <Setter Property="Foreground" Value="#D13438" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:DataGrid.Resources>
                                 <ui:DataGrid.Columns>
                                     <DataGridTemplateColumn Header="선택" Width="56">
                                         <DataGridTemplateColumn.CellTemplate>
@@ -263,21 +271,21 @@
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
                                     <DataGridTextColumn Header="영수번호" Width="100" Binding="{Binding RcpNo}"
-                                                        ElementStyle="{StaticResource CenterCell}" />
+                                                        ElementStyle="{StaticResource RcpCenter}" />
                                     <DataGridTextColumn Header="수납일자" Width="110" Binding="{Binding RcpDate, Converter={StaticResource Ymd}}"
-                                                        ElementStyle="{StaticResource CenterCell}" />
+                                                        ElementStyle="{StaticResource RcpCenter}" />
                                     <DataGridTextColumn Header="처방일자" Width="110" Binding="{Binding OrdDate, Converter={StaticResource Ymd}}"
-                                                        ElementStyle="{StaticResource CenterCell}" />
+                                                        ElementStyle="{StaticResource RcpCenter}" />
                                     <DataGridTextColumn Header="계산총액" Width="*" Binding="{Binding CalcAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
+                                                        ElementStyle="{StaticResource RcpRight}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="감액금액" Width="*" Binding="{Binding MinusAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
+                                                        ElementStyle="{StaticResource RcpRight}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="카드" Width="*" Binding="{Binding CardAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
+                                                        ElementStyle="{StaticResource RcpRight}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="현금" Width="*" Binding="{Binding CashAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
+                                                        ElementStyle="{StaticResource RcpRight}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="계좌이체" Width="*" Binding="{Binding OnLineAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
+                                                        ElementStyle="{StaticResource RcpRight}" HeaderStyle="{StaticResource RightHeader}" />
                                 </ui:DataGrid.Columns>
                             </ui:DataGrid>
                         </DockPanel>
