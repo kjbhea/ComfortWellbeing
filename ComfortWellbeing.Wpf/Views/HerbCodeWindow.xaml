@@ -25,7 +25,7 @@
 
         <!-- 툴바 -->
         <Grid Grid.Row="1" Margin="16,4,16,8">
-            <TextBlock Text="영양제 코드관리" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <ui:TextBlock Text="영양제 코드관리" FontTypography="Subtitle" VerticalAlignment="Center" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button Content="조회" Icon="{ui:SymbolIcon Search24}" Margin="0,0,8,0" Command="{Binding SearchCommand}" />
                 <ui:Button Content="신규" Icon="{ui:SymbolIcon Add24}" Margin="0,0,8,0" Command="{Binding NewCommand}" />
@@ -44,24 +44,24 @@
             <!-- 영양제 목록 -->
             <ui:Card Grid.Column="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="영양제 목록" Style="{StaticResource SectionTitle}" />
-                    <DataGrid Style="{StaticResource ListGrid}"
+                    <ui:TextBlock DockPanel.Dock="Top" Text="영양제 목록" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                    <ui:DataGrid Style="{StaticResource ListGrid}"
                               ItemsSource="{Binding Codes}"
                               SelectedItem="{Binding SelectedCode}">
-                        <DataGrid.Columns>
+                        <ui:DataGrid.Columns>
                             <DataGridTextColumn Header="코드" Width="100" Binding="{Binding HerbCd}"
                                                 ElementStyle="{StaticResource CenterCell}" />
                             <DataGridTextColumn Header="명칭" Width="*" Binding="{Binding HerbNm}" />
                             <DataGridTextColumn Header="제조사" Width="140" Binding="{Binding Company}" />
-                        </DataGrid.Columns>
-                    </DataGrid>
+                        </ui:DataGrid.Columns>
+                    </ui:DataGrid>
                 </DockPanel>
             </ui:Card>
 
             <!-- 영양제 코드 상세 -->
             <ui:Card Grid.Column="2" VerticalAlignment="Stretch" VerticalContentAlignment="Top">
                 <StackPanel>
-                    <TextBlock Text="영양제 코드" Style="{StaticResource SectionTitle}" />
+                    <ui:TextBlock Text="영양제 코드" FontTypography="BodyStrong" Margin="0,0,0,8" />
 
                     <Grid>
                         <Grid.Resources>
@@ -86,56 +86,58 @@
                         </Grid.RowDefinitions>
 
                         <!-- 코드 / 적용일자 -->
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="코드" Style="{StaticResource FieldLabel}" Margin="0,0,8,12" />
+                        <ui:TextBlock Grid.Row="0" Grid.Column="0" Text="코드" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
                         <ui:TextBox Grid.Row="0" Grid.Column="1" x:Name="HerbCdBox"
                                     Text="{Binding Current.HerbCd, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Grid.Row="0" Grid.Column="3" Text="적용일자" Style="{StaticResource FieldLabel}" Margin="0,0,8,12" />
+                        <ui:TextBlock Grid.Row="0" Grid.Column="3" Text="적용일자" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
                         <ComboBox Grid.Row="0" Grid.Column="4" Margin="0,0,0,12"
                                   ItemsSource="{Binding AplDates}"
                                   SelectedItem="{Binding SelectedAplDate}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Converter={StaticResource Ymd}}" />
+                                    <ui:TextBlock Text="{Binding Converter={StaticResource Ymd}}" />
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
 
                         <!-- 시작일자 / 종료일자 -->
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="시작일자" Style="{StaticResource FieldLabel}" Margin="0,0,8,12" />
-                        <DatePicker Grid.Row="1" Grid.Column="1" Margin="0,0,0,12"
-                                    SelectedDate="{Binding Current.AplFrDate, Converter={StaticResource Ymd}}" />
-                        <TextBlock Grid.Row="1" Grid.Column="3" Text="종료일자" Style="{StaticResource FieldLabel}" Margin="0,0,8,12" />
-                        <DatePicker Grid.Row="1" Grid.Column="4" Margin="0,0,0,12"
-                                    SelectedDate="{Binding Current.AplToDate, Converter={StaticResource Ymd}}" />
+                        <ui:TextBlock Grid.Row="1" Grid.Column="0" Text="시작일자" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
+                        <ui:CalendarDatePicker Grid.Row="1" Grid.Column="1" Margin="0,0,0,12" HorizontalAlignment="Stretch" Style="{StaticResource DateField}"
+                                                 Icon="{ui:SymbolIcon CalendarLtr24}"
+                                                 Date="{Binding Current.AplFrDate, Converter={StaticResource Ymd}, Mode=TwoWay}" />
+                        <ui:TextBlock Grid.Row="1" Grid.Column="3" Text="종료일자" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
+                        <ui:CalendarDatePicker Grid.Row="1" Grid.Column="4" Margin="0,0,0,12" HorizontalAlignment="Stretch" Style="{StaticResource DateField}"
+                                                 Icon="{ui:SymbolIcon CalendarLtr24}"
+                                                 Date="{Binding Current.AplToDate, Converter={StaticResource Ymd}, Mode=TwoWay}" />
 
                         <!-- 한글명칭 / 제조사 -->
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="한글명칭" Style="{StaticResource FieldLabel}" Margin="0,0,8,12" />
+                        <ui:TextBlock Grid.Row="2" Grid.Column="0" Text="한글명칭" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
                         <ui:TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Current.HerbNm, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Grid.Row="2" Grid.Column="3" Text="제조사" Style="{StaticResource FieldLabel}" Margin="0,0,8,12" />
+                        <ui:TextBlock Grid.Row="2" Grid.Column="3" Text="제조사" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
                         <ui:TextBox Grid.Row="2" Grid.Column="4" Text="{Binding Current.Company, UpdateSourceTrigger=PropertyChanged}" />
 
                         <!-- 단가 / 총량 -->
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="단가" Style="{StaticResource FieldLabel}" Margin="0,0,8,12" />
+                        <ui:TextBlock Grid.Row="3" Grid.Column="0" Text="단가" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
                         <ui:NumberBox Grid.Row="3" Grid.Column="1" Margin="0,0,0,12"
                                       Minimum="0" Maximum="99999" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
                                       Value="{Binding Current.BasAmt, Converter={StaticResource LongToDouble}}" />
-                        <TextBlock Grid.Row="3" Grid.Column="3" Text="총량" Style="{StaticResource FieldLabel}" Margin="0,0,8,12" />
+                        <ui:TextBlock Grid.Row="3" Grid.Column="3" Text="총량" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
                         <ui:NumberBox Grid.Row="3" Grid.Column="4" Margin="0,0,0,12"
                                       Minimum="0" Maximum="99999" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
                                       Value="{Binding Current.TotalQty, Converter={StaticResource LongToDouble}}" />
 
                         <!-- 1회섭취량 / 분량 -->
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="1회섭취량" Style="{StaticResource FieldLabel}" Margin="0,0,8,12" />
+                        <ui:TextBlock Grid.Row="4" Grid.Column="0" Text="1회섭취량" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
                         <ui:NumberBox Grid.Row="4" Grid.Column="1" Margin="0,0,0,12"
                                       Minimum="0" Maximum="99999" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
                                       Value="{Binding Current.Qty, Converter={StaticResource LongToDouble}}" />
-                        <TextBlock Grid.Row="4" Grid.Column="3" Text="분량" Style="{StaticResource FieldLabel}" Margin="0,0,8,12" />
+                        <ui:TextBlock Grid.Row="4" Grid.Column="3" Text="분량" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
                         <ui:NumberBox Grid.Row="4" Grid.Column="4" Margin="0,0,0,12"
                                       Minimum="0" Maximum="99999" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
                                       Value="{Binding Current.Cnt, Converter={StaticResource LongToDouble}}" />
 
                         <!-- 성분 -->
-                        <TextBlock Grid.Row="5" Grid.Column="0" Text="성분" Style="{StaticResource FieldLabel}"
+                        <ui:TextBlock Grid.Row="5" Grid.Column="0" Text="성분" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                    VerticalAlignment="Top" Margin="0,8,8,0" />
                         <ui:TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="4"
                                     MinHeight="160" TextWrapping="Wrap" AcceptsReturn="True"

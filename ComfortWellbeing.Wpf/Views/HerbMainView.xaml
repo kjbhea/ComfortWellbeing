@@ -36,7 +36,7 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" Text="환자번호" Style="{StaticResource FieldLabel}" />
+                <ui:TextBlock Grid.Column="0" Text="환자번호" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <ui:TextBox Grid.Column="1" x:Name="PtNoBox"
                             PlaceholderText="번호 입력 후 Enter"
                             Icon="{ui:SymbolIcon Person24}"
@@ -46,13 +46,13 @@
                     </ui:TextBox.InputBindings>
                 </ui:TextBox>
 
-                <TextBlock Grid.Column="3" Text="환자이름" Style="{StaticResource FieldLabel}" />
+                <ui:TextBlock Grid.Column="3" Text="환자이름" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <ui:TextBox Grid.Column="4" IsReadOnly="True" Text="{Binding Patient.PtKorNm, Mode=OneWay}" />
 
-                <TextBlock Grid.Column="6" Text="휴대폰번호" Style="{StaticResource FieldLabel}" />
+                <ui:TextBlock Grid.Column="6" Text="휴대폰번호" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <ui:TextBox Grid.Column="7" IsReadOnly="True" Text="{Binding Patient.Tel, Mode=OneWay}" />
 
-                <TextBlock Grid.Column="9" Text="주소" Style="{StaticResource FieldLabel}" />
+                <ui:TextBlock Grid.Column="9" Text="주소" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <Grid Grid.Column="10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -73,7 +73,7 @@
                     <Setter Property="HeaderTemplate">
                         <Setter.Value>
                             <DataTemplate>
-                                <TextBlock Text="{Binding}" Width="100" TextAlignment="Center" />
+                                <ui:TextBlock Text="{Binding}" Width="100" TextAlignment="Center" />
                             </DataTemplate>
                         </Setter.Value>
                     </Setter>
@@ -94,19 +94,19 @@
                     <ui:Card Grid.Column="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                         <DockPanel>
                             <Grid DockPanel.Dock="Top">
-                                <TextBlock Text="약속처방" Style="{StaticResource SectionTitle}" />
-                                <TextBlock Text="더블클릭하여 추가" HorizontalAlignment="Right"
+                                <ui:TextBlock Text="약속처방" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                                <ui:TextBlock Text="더블클릭하여 추가" HorizontalAlignment="Right"
                                            Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
                             </Grid>
-                            <DataGrid x:Name="SetCodeGrid"
+                            <ui:DataGrid x:Name="SetCodeGrid"
                                       Style="{StaticResource ListGrid}"
                                       ItemsSource="{Binding SetCodes}"
                                       SelectedItem="{Binding SelectedSetCode}">
-                                <DataGrid.InputBindings>
+                                <ui:DataGrid.InputBindings>
                                     <MouseBinding Gesture="LeftDoubleClick" Command="{Binding AddSetCodeCommand}" />
                                     <KeyBinding Key="Return" Command="{Binding AddSetCodeCommand}" />
-                                </DataGrid.InputBindings>
-                                <DataGrid.Columns>
+                                </ui:DataGrid.InputBindings>
+                                <ui:DataGrid.Columns>
                                     <DataGridTextColumn Header="처방코드" Width="90" Binding="{Binding HerbCd}"
                                                         ElementStyle="{StaticResource CenterCell}" />
                                     <DataGridTextColumn Header="처방명" Width="*" Binding="{Binding HerbNm}" />
@@ -114,8 +114,8 @@
                                                         ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="재고" Width="60" Binding="{Binding StockCnt, StringFormat=N0}"
                                                         ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                </ui:DataGrid.Columns>
+                            </ui:DataGrid>
                         </DockPanel>
                     </ui:Card>
 
@@ -123,24 +123,25 @@
                     <ui:Card Grid.Column="2" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                         <DockPanel>
                             <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
-                                <TextBlock Text="처방내역" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0" />
+                                <ui:TextBlock Text="처방내역" FontTypography="BodyStrong" VerticalAlignment="Center" Margin="0" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <TextBlock Text="처방일자" Style="{StaticResource FieldLabel}" />
-                                    <DatePicker Width="150" SelectedDate="{Binding OrderDate}" />
+                                    <ui:TextBlock Text="처방일자" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <ui:CalendarDatePicker Width="160" Style="{StaticResource DateField}" Icon="{ui:SymbolIcon CalendarLtr24}"
+                                                           Date="{Binding OrderDate, Mode=TwoWay}" />
                                 </StackPanel>
                             </Grid>
-                            <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0"
+                            <ui:TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0"
                                        Text="수량은 셀을 클릭해 수정 · 행 선택 후 Delete 키로 삭제"
                                        Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
-                            <DataGrid x:Name="OrderGrid"
+                            <ui:DataGrid x:Name="OrderGrid"
                                       Style="{StaticResource ListGrid}"
                                       IsReadOnly="False"
                                       ItemsSource="{Binding Orders}">
-                                <DataGrid.InputBindings>
+                                <ui:DataGrid.InputBindings>
                                     <KeyBinding Key="Delete" Command="{Binding RemoveOrderCommand}"
                                                 CommandParameter="{Binding SelectedItem, ElementName=OrderGrid}" />
-                                </DataGrid.InputBindings>
-                                <DataGrid.Columns>
+                                </ui:DataGrid.InputBindings>
+                                <ui:DataGrid.Columns>
                                     <DataGridTextColumn Header="처방코드" Width="90" IsReadOnly="True" Binding="{Binding HerbCd}"
                                                         ElementStyle="{StaticResource CenterCell}" />
                                     <DataGridTextColumn Header="처방명" Width="*" IsReadOnly="True" Binding="{Binding HerbNm}" />
@@ -161,15 +162,15 @@
                                                         ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="계산금액" Width="110" IsReadOnly="True" Binding="{Binding CalcAmt, StringFormat=N0}"
                                                         ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                </ui:DataGrid.Columns>
+                            </ui:DataGrid>
                         </DockPanel>
                     </ui:Card>
 
                     <!-- 수납정보 -->
                     <ui:Card Grid.Column="4" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="수납정보" Style="{StaticResource SectionTitle}" />
+                            <ui:TextBlock DockPanel.Dock="Top" Text="수납정보" FontTypography="BodyStrong" Margin="0,0,0,8" />
 
                             <ui:Button DockPanel.Dock="Bottom"
                                        Content="수   납"
@@ -181,17 +182,17 @@
                                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
 
                             <StackPanel>
-                                <TextBlock Text="총계산금액" Style="{StaticResource FieldLabel}" />
-                                <TextBlock Text="{Binding CalcAmt, StringFormat={}{0:N0} 원}"
+                                <ui:TextBlock Text="총계산금액" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ui:TextBlock Text="{Binding CalcAmt, StringFormat={}{0:N0} 원}"
                                            FontSize="22" HorizontalAlignment="Right" Margin="0,2,0,14" />
 
-                                <TextBlock Text="감액금액" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                                <ui:TextBlock Text="감액금액" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,0,4" />
                                 <ui:NumberBox Value="{Binding MinusAmt, Converter={StaticResource LongToDouble}, UpdateSourceTrigger=PropertyChanged}"
                                               Minimum="0" MaxDecimalPlaces="0" SmallChange="1000" LargeChange="10000"
                                               SpinButtonPlacementMode="Inline"
                                               FontSize="18" Margin="0,0,0,14" />
 
-                                <TextBlock Text="계정과목" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                                <ui:TextBlock Text="계정과목" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,0,4" />
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                                     <RadioButton Content="카드" GroupName="Acc" MinWidth="80"
                                                  IsChecked="{Binding Account, Converter={StaticResource EnumBool}, ConverterParameter=Card}" />
@@ -203,8 +204,8 @@
 
                                 <Separator Margin="0,0,0,12" />
 
-                                <TextBlock Text="받을금액" Style="{StaticResource FieldLabel}" />
-                                <TextBlock Text="{Binding PayAmt, StringFormat={}{0:N0} 원}"
+                                <ui:TextBlock Text="받을금액" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ui:TextBlock Text="{Binding PayAmt, StringFormat={}{0:N0} 원}"
                                            FontSize="32" FontWeight="Bold" HorizontalAlignment="Right"
                                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
                                            Margin="0,2,0,12" />
@@ -235,14 +236,14 @@
                     <ui:Card Grid.Row="1" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                         <DockPanel>
                             <Grid DockPanel.Dock="Top">
-                                <TextBlock Text="수납내역" Style="{StaticResource SectionTitle}" />
-                                <TextBlock Text="빨간색: 취소된 영수 / 취소분" HorizontalAlignment="Right"
+                                <ui:TextBlock Text="수납내역" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                                <ui:TextBlock Text="빨간색: 취소된 영수 / 취소분" HorizontalAlignment="Right"
                                            Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
                             </Grid>
-                            <DataGrid Style="{StaticResource ListGrid}"
+                            <ui:DataGrid Style="{StaticResource ListGrid}"
                                       ItemsSource="{Binding Receipts}"
                                       SelectedItem="{Binding SelectedReceipt}">
-                                <DataGrid.RowStyle>
+                                <ui:DataGrid.RowStyle>
                                     <Style TargetType="DataGridRow" BasedOn="{StaticResource DefaultDataGridRowStyle}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsCanceled}" Value="True">
@@ -250,8 +251,8 @@
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
-                                </DataGrid.RowStyle>
-                                <DataGrid.Columns>
+                                </ui:DataGrid.RowStyle>
+                                <ui:DataGrid.Columns>
                                     <DataGridTemplateColumn Header="선택" Width="56">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -277,17 +278,17 @@
                                                         ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="계좌이체" Width="*" Binding="{Binding OnLineAmt, StringFormat=N0}"
                                                         ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                </ui:DataGrid.Columns>
+                            </ui:DataGrid>
                         </DockPanel>
                     </ui:Card>
 
                     <!-- 구매내역 -->
                     <ui:Card Grid.Row="3" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="구매내역" Style="{StaticResource SectionTitle}" />
-                            <DataGrid Style="{StaticResource ListGrid}" ItemsSource="{Binding ReceiptOrders}">
-                                <DataGrid.Columns>
+                            <ui:TextBlock DockPanel.Dock="Top" Text="구매내역" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                            <ui:DataGrid Style="{StaticResource ListGrid}" ItemsSource="{Binding ReceiptOrders}">
+                                <ui:DataGrid.Columns>
                                     <DataGridTextColumn Header="처방일자" Width="110" Binding="{Binding OrdDate, Converter={StaticResource Ymd}}"
                                                         ElementStyle="{StaticResource CenterCell}" />
                                     <DataGridTextColumn Header="처방코드" Width="110" Binding="{Binding HerbCd}"
@@ -300,8 +301,8 @@
                                                         ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="계산금액" Width="*" Binding="{Binding CalcAmt, StringFormat=N0}"
                                                         ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                </ui:DataGrid.Columns>
+                            </ui:DataGrid>
                         </DockPanel>
                     </ui:Card>
                 </Grid>
@@ -322,32 +323,22 @@
                     <ui:Card Grid.Row="1" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                         <DockPanel>
                             <Grid DockPanel.Dock="Top">
-                                <TextBlock Text="처방일자별 구매수량" Style="{StaticResource SectionTitle}" />
-                                <TextBlock Text="수납취소분은 상계하여 표시" HorizontalAlignment="Right"
+                                <ui:TextBlock Text="처방일자별 구매수량" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                                <ui:TextBlock Text="수납취소분은 상계하여 표시" HorizontalAlignment="Right"
                                            Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
                             </Grid>
                             <Grid>
-                                <DataGrid Style="{StaticResource ListGrid}"
+                                <ui:DataGrid Style="{StaticResource ListGrid}"
                                           AutoGenerateColumns="True"
                                           GridLinesVisibility="All"
                                           FrozenColumnCount="2"
                                           HorizontalScrollBarVisibility="Auto"
                                           ItemsSource="{Binding PurchaseTable}"
                                           AutoGeneratingColumn="PurchaseGrid_AutoGeneratingColumn" />
-                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                                <ui:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
                                            Text="환자를 조회하면 구매내역이 표시됩니다."
-                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding PurchaseTable}" Value="{x:Null}">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                           Visibility="{Binding PurchaseTable, Converter={StaticResource NullToVis}}" />
                             </Grid>
                         </DockPanel>
                     </ui:Card>

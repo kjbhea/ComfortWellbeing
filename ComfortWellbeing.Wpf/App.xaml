@@ -16,29 +16,25 @@
             <conv:EnumBoolConverter x:Key="EnumBool" />
             <conv:InverseBoolConverter x:Key="InverseBool" />
             <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <conv:NullToVisibilityConverter x:Key="NullToVis" />
 
-            <!-- 날짜는 yyyy-MM-dd (ko-KR Short) -->
-            <Style TargetType="DatePicker" BasedOn="{StaticResource DefaultDatePickerStyle}">
-                <Setter Property="SelectedDateFormat" Value="Short" />
-            </Style>
-
-            <!-- 섹션 제목 -->
-            <Style x:Key="SectionTitle" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="15" />
-                <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="Margin" Value="0,0,0,8" />
-                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
-            </Style>
-
-            <!-- 입력 폼 라벨 -->
-            <Style x:Key="FieldLabel" TargetType="TextBlock">
-                <Setter Property="VerticalAlignment" Value="Center" />
-                <Setter Property="Margin" Value="0,0,8,0" />
-                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <!-- 날짜 선택: WPF-UI CalendarDatePicker 버튼에 선택 날짜(yyyy-MM-dd)를 표시 -->
+            <Style x:Key="DateField" TargetType="ui:CalendarDatePicker" BasedOn="{StaticResource DefaultUiCalendarDatePickerStyle}">
+                <!-- 컨트롤이 Content 를 Language(ko-KR) 짧은 날짜("yyyy. M. d.")로 채우므로 표시 템플릿에서 직접 포맷 -->
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Date, RelativeSource={RelativeSource AncestorType=ui:CalendarDatePicker}, StringFormat=yyyy-MM-dd}"
+                                       Margin="8,0,0,0" />
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="IsTodayHighlighted" Value="True" />
             </Style>
 
             <!-- 공통 그리드 -->
-            <Style x:Key="ListGrid" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+            <Style x:Key="ListGrid" TargetType="ui:DataGrid" BasedOn="{StaticResource DefaultUiDataGridStyle}">
                 <Setter Property="AutoGenerateColumns" Value="False" />
                 <Setter Property="CanUserAddRows" Value="False" />
                 <Setter Property="CanUserDeleteRows" Value="False" />
@@ -51,15 +47,15 @@
                 <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
             </Style>
 
-            <Style x:Key="RightCell" TargetType="TextBlock">
+            <Style x:Key="RightCell" TargetType="TextBlock" BasedOn="{StaticResource DefaultDataGridTextElementStyle}">
                 <Setter Property="HorizontalAlignment" Value="Right" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
             <!-- 숫자 열 헤더: 값과 같이 오른쪽 정렬 -->
-            <Style x:Key="RightHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+            <Style x:Key="RightHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultUiDataGridColumnHeaderStyle}">
                 <Setter Property="HorizontalContentAlignment" Value="Right" />
             </Style>
-            <Style x:Key="CenterCell" TargetType="TextBlock">
+            <Style x:Key="CenterCell" TargetType="TextBlock" BasedOn="{StaticResource DefaultDataGridTextElementStyle}">
                 <Setter Property="HorizontalAlignment" Value="Center" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>

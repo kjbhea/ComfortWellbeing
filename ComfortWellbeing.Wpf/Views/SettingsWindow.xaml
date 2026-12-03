@@ -17,14 +17,14 @@
                  WindowCornerPreference="Round">
     <ui:FluentWindow.Resources>
         <!-- 선택지 목록(가로) 공통 -->
-        <Style x:Key="ChoiceList" TargetType="ListBox">
+        <Style x:Key="ChoiceList" TargetType="ui:ListView">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="ListBox">
+                    <ControlTemplate TargetType="ui:ListView">
                         <ItemsPresenter />
                     </ControlTemplate>
                 </Setter.Value>
@@ -32,12 +32,12 @@
         </Style>
 
         <!-- 선택지 항목: 마우스 오버 시 테두리, 선택 시 강조색 테두리 -->
-        <Style x:Key="ChoiceItem" TargetType="ListBoxItem">
+        <Style x:Key="ChoiceItem" TargetType="ListViewItem">
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Margin" Value="0,0,8,0" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="ListBoxItem">
+                    <ControlTemplate TargetType="ListViewItem">
                         <Border x:Name="Bd" Padding="6" CornerRadius="8"
                                 Background="Transparent" BorderBrush="Transparent" BorderThickness="2">
                             <ContentPresenter />
@@ -107,31 +107,32 @@
         <ui:TitleBar Title="환경설정" ShowMinimize="False" ShowMaximize="False" />
 
         <StackPanel Margin="24,8,24,24">
-            <TextBlock Text="환경설정" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" />
+            <ui:TextBlock Text="환경설정" FontTypography="Subtitle" Margin="0,0,0,16" />
 
             <!-- ===== 밝기 모드 ===== -->
             <ui:Card Padding="16" Margin="0,0,0,12">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                         <ui:SymbolIcon Symbol="DarkTheme24" FontSize="20" Margin="0,0,8,0" />
-                        <TextBlock Text="테마" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <ui:TextBlock Text="테마" FontTypography="BodyStrong" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock Text="화면의 밝기 모드를 선택합니다. 시스템 설정은 Windows 설정을 따릅니다."
+                    <ui:TextBlock Text="화면의 밝기 모드를 선택합니다. 시스템 설정은 Windows 설정을 따릅니다."
                                TextWrapping="Wrap" Margin="0,0,0,12"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
-                    <ListBox x:Name="ModeList"
+                    <ui:ListView x:Name="ModeList"
+                             SelectionMode="Single"
                              Style="{StaticResource ChoiceList}"
                              ItemContainerStyle="{StaticResource ChoiceItem}"
                              ItemsSource="{Binding Modes}"
                              SelectedValuePath="Mode"
                              SelectedValue="{Binding SelectedMode}">
-                        <ListBox.ItemsPanel>
+                        <ui:ListView.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal" />
                             </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
+                        </ui:ListView.ItemsPanel>
+                        <ui:ListView.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:ModeOption}">
                                 <StackPanel>
                                     <Grid>
@@ -143,11 +144,11 @@
                                             </ContentPresenter.Clip>
                                         </ContentPresenter>
                                     </Grid>
-                                    <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                    <ui:TextBlock Text="{Binding Name}" HorizontalAlignment="Center" Margin="0,8,0,0" />
                                 </StackPanel>
                             </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                        </ui:ListView.ItemTemplate>
+                    </ui:ListView>
                 </StackPanel>
             </ui:Card>
 
@@ -156,40 +157,41 @@
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                         <ui:SymbolIcon Symbol="Color24" FontSize="20" Margin="0,0,8,0" />
-                        <TextBlock Text="테마 색상" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <ui:TextBlock Text="테마 색상" FontTypography="BodyStrong" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock Text="버튼, 선택 표시, 금액 등에 쓰이는 강조색입니다. 시스템은 Windows 강조색을 따릅니다."
+                    <ui:TextBlock Text="버튼, 선택 표시, 금액 등에 쓰이는 강조색입니다. 시스템은 Windows 강조색을 따릅니다."
                                TextWrapping="Wrap" Margin="0,0,0,12"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
-                    <ListBox x:Name="AccentList"
+                    <ui:ListView x:Name="AccentList"
+                             SelectionMode="Single"
                              Style="{StaticResource ChoiceList}"
                              ItemsSource="{Binding Accents}"
                              SelectedValuePath="Accent"
                              SelectedValue="{Binding SelectedAccent}">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource ChoiceItem}">
+                        <ui:ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource ChoiceItem}">
                                 <Setter Property="Margin" Value="0,0,2,0" />
                             </Style>
-                        </ListBox.ItemContainerStyle>
-                        <ListBox.ItemsPanel>
+                        </ui:ListView.ItemContainerStyle>
+                        <ui:ListView.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <UniformGrid Rows="1" />
                             </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
+                        </ui:ListView.ItemsPanel>
+                        <ui:ListView.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:AccentItem}">
                                 <StackPanel>
                                     <Grid Width="36" Height="36">
                                         <Ellipse Fill="{Binding Brush}" />
                                         <ui:SymbolIcon Symbol="Checkmark24" FontSize="18" Foreground="White"
-                                                       Visibility="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource BoolToVis}}" />
+                                                       Visibility="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListViewItem}, Converter={StaticResource BoolToVis}}" />
                                     </Grid>
-                                    <TextBlock Text="{Binding Name}" FontSize="12" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                                    <ui:TextBlock Text="{Binding Name}" FontSize="12" HorizontalAlignment="Center" Margin="0,6,0,0" />
                                 </StackPanel>
                             </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                        </ui:ListView.ItemTemplate>
+                    </ui:ListView>
                 </StackPanel>
             </ui:Card>
 

@@ -23,7 +23,8 @@
         <!-- 상단 메뉴 (기존 MenuStrip: 메인업무 / 코드관리) -->
         <Grid Grid.Row="1" Margin="16,4,16,8">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <ui:Button Content="코드관리"
+                <ui:Button x:Name="BtnHerbCode"
+                           Content="코드관리"
                            Icon="{ui:SymbolIcon Database24}"
                            Margin="0,0,8,0"
                            Click="OpenHerbCode_Click" />

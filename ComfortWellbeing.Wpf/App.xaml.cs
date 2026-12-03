@@ -10,7 +10,7 @@ public partial class App : Application
 {
     static App()
     {
-        // 날짜/숫자 표시를 한국어 형식으로 (DatePicker: yyyy-MM-dd)
+        // 날짜/숫자 표시를 한국어 형식으로
         var ko = new CultureInfo("ko-KR");
         CultureInfo.DefaultThreadCurrentCulture = ko;
         CultureInfo.DefaultThreadCurrentUICulture = ko;
