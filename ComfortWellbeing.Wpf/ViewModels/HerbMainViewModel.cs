@@ -1,0 +1,398 @@
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Data;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ComfortWellbeing.Desktop.Data;
+using ComfortWellbeing.Desktop.Models;
+using ComfortWellbeing.Desktop.Services;
+
+namespace ComfortWellbeing.Desktop.ViewModels;
+
+public enum PayAccount
+{
+    Card,
+    Cash,
+    Online,
+}
+
+/// <summary>메인업무 (기존 HerbMain)</summary>
+public partial class HerbMainViewModel : ViewModelBase
+{
+    private readonly PatientRepository _patientRepo = new();
+    private readonly ReceiptRepository _receiptRepo = new();
+    private readonly HerbCodeRepository _herbRepo = new();
+    private readonly PatientMemoRepository _memoRepo = new();
+
+    public HerbMainViewModel()
+    {
+        Orders.CollectionChanged += OnOrdersChanged;
+    }
+
+    /// <summary>환자번호 입력 후 포커스를 되돌릴 때 View 에서 구독</summary>
+    public event Action? FocusPatientRequested;
+
+    #region 환자정보
+
+    [ObservableProperty] private string _ptNoInput = string.Empty;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPatient))]
+    [NotifyPropertyChangedFor(nameof(IsMemoDirty))]
+    [NotifyPropertyChangedFor(nameof(MemoPlaceholder))]
+    [NotifyCanExecuteChangedFor(nameof(SaveMemoCommand))]
+    private Patient _patient = new();
+
+    public bool HasPatient => !string.IsNullOrEmpty(Patient.PtNo);
+
+    [RelayCommand]
+    private async Task SearchPatientAsync()
+    {
+        if (string.IsNullOrWhiteSpace(PtNoInput)) return;
+        if (!await ConfirmUnsavedMemoAsync()) return;
+
+        await RunAsync(async () =>
+        {
+            var found = await _patientRepo.FindAsync(PtNoInput);
+            ClearReceipts();
+            ResetOrder();
+            ClearMemo();
+
+            if (found is null)
+            {
+                Patient = new Patient();
+                await Dialog.InfoAsync($"환자번호 '{PtNoInput}' 에 해당하는 환자가 없습니다.");
+                return;
+            }
+
+            Patient = found;
+            PtNoInput = found.PtNo;
+            SetMemo(await _memoRepo.FindAsync(found.PtNo));
+            await LoadReceiptsCoreAsync();
+        });
+    }
+
+    [RelayCommand]
+    private async Task ClearAllAsync()
+    {
+        if (!await ConfirmUnsavedMemoAsync()) return;
+
+        Patient = new Patient();
+        PtNoInput = string.Empty;
+        ClearMemo();
+        ClearReceipts();
+        ResetOrder();
+        FocusPatientRequested?.Invoke();
+    }
+
+    #endregion
+
+    #region 환자메모
+
+    /// <summary>DB 에 저장된(마지막으로 불러오거나 저장한) 메모</summary>
+    private string _savedMemo = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMemoDirty))]
+    [NotifyCanExecuteChangedFor(nameof(SaveMemoCommand))]
+    private string _memoText = string.Empty;
+
+    /// <summary>"최초 등록 / 최종 수정" 안내 문구</summary>
+    [ObservableProperty] private string _memoStampText = string.Empty;
+
+    public string MemoPlaceholder => HasPatient
+        ? "환자 메모를 입력하세요. (Ctrl+S 저장)"
+        : "환자를 조회하면 메모를 입력할 수 있습니다.";
+
+    /// <summary>환자 메모가 저장되지 않은 채 바뀌었는지</summary>
+    public bool IsMemoDirty => HasPatient && MemoText != _savedMemo;
+
+    [RelayCommand(CanExecute = nameof(IsMemoDirty))]
+    private Task SaveMemoAsync() => SaveMemoCoreAsync();
+
+    private Task<bool> SaveMemoCoreAsync()
+    {
+        var ptNo = Patient.PtNo;
+        var memo = MemoText;
+        return RunAsync(async () =>
+        {
+            await _memoRepo.SaveAsync(ptNo, memo);
+            SetMemo(await _memoRepo.FindAsync(ptNo));
+        });
+    }
+
+    private void SetMemo(PatientMemo? memo)
+    {
+        _savedMemo = memo?.Memo ?? string.Empty;
+        MemoText = _savedMemo;
+        MemoStampText = memo is null ? string.Empty
+            : !string.IsNullOrEmpty(memo.ModifyDate) ? $"최종 수정 {FormatStamp(memo.ModifyDate, memo.ModifyTime)}"
+            : $"최초 등록 {FormatStamp(memo.RegDate, memo.RegTime)}";
+        OnPropertyChanged(nameof(IsMemoDirty));
+        SaveMemoCommand.NotifyCanExecuteChanged();
+    }
+
+    private void ClearMemo() => SetMemo(null);
+
+    private static string FormatStamp(string ymd, string hms)
+        => DateTime.TryParseExact(ymd + hms, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt)
+            ? dt.ToString("yyyy-MM-dd HH:mm")
+            : ymd;
+
+    /// <summary>저장하지 않은 메모가 있으면 저장 여부를 묻는다. 계속 진행해도 되면 true.</summary>
+    private async Task<bool> ConfirmUnsavedMemoAsync()
+    {
+        if (!IsMemoDirty) return true;
+
+        if (!await Dialog.ConfirmAsync($"[{Patient.PtNo}] {Patient.PtKorNm} 환자의 메모가 저장되지 않았습니다.\n저장하시겠습니까?"))
+        {
+            return true; // 저장하지 않고 진행
+        }
+        return await SaveMemoCoreAsync(); // 저장 실패 시 현재 환자에 머문다
+    }
+
+    #endregion
+
+    #region 수납기록 탭
+
+    public ObservableCollection<Receipt> Receipts { get; } = new();
+    public ObservableCollection<OrderItem> ReceiptOrders { get; } = new();
+
+    [ObservableProperty] private Receipt? _selectedReceipt;
+
+    async partial void OnSelectedReceiptChanged(Receipt? value)
+    {
+        ReceiptOrders.Clear();
+        if (value is null) return;
+
+        await RunAsync(async () =>
+        {
+            foreach (var o in await _receiptRepo.FindOrdersAsync(value.RcpNo))
+            {
+                ReceiptOrders.Add(o);
+            }
+        });
+    }
+
+    [RelayCommand]
+    private Task LoadReceiptsAsync() => RunAsync(LoadReceiptsCoreAsync);
+
+    private async Task LoadReceiptsCoreAsync()
+    {
+        ClearReceipts();
+        if (!HasPatient) return;
+
+        foreach (var r in await _receiptRepo.FindReceiptsAsync(Patient.PtNo))
+        {
+            Receipts.Add(r);
+        }
+
+        PurchaseTable = BuildPurchaseTable(await _receiptRepo.FindPurchaseSummaryAsync(Patient.PtNo));
+    }
+
+    private void ClearReceipts()
+    {
+        SelectedReceipt = null;
+        Receipts.Clear();
+        ReceiptOrders.Clear();
+        PurchaseTable = null;
+    }
+
+    #endregion
+
+    #region 구매내역 탭
+
+    /// <summary>구매내역 피벗: 행 = 처방코드/처방명, 열 = 처방일자, 값 = 수량</summary>
+    [ObservableProperty] private DataView? _purchaseTable;
+
+    /// <summary>날짜 열 이름 접두어 (열 이름: D + yyyyMMdd, 표시 헤더: yyyy-MM-dd)</summary>
+    public const string DateColumnPrefix = "D";
+
+    private static DataView BuildPurchaseTable(IReadOnlyList<PurchaseQty> rows)
+    {
+        var table = new DataTable();
+        table.Columns.Add(nameof(PurchaseQty.HerbCd), typeof(string)).Caption = "처방코드";
+        table.Columns.Add(nameof(PurchaseQty.HerbNm), typeof(string)).Caption = "처방명";
+
+        foreach (var date in rows.Select(r => r.OrdDate).Distinct().OrderBy(d => d, StringComparer.Ordinal))
+        {
+            var caption = DateTime.TryParseExact(date, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
+                ? d.ToString("yyyy-MM-dd")
+                : date;
+            table.Columns.Add(DateColumnPrefix + date, typeof(long)).Caption = caption;
+        }
+
+        foreach (var herb in rows.GroupBy(r => r.HerbCd).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var row = table.NewRow();
+            row[nameof(PurchaseQty.HerbCd)] = herb.Key;
+            row[nameof(PurchaseQty.HerbNm)] = herb.First().HerbNm;
+            foreach (var p in herb)
+            {
+                row[DateColumnPrefix + p.OrdDate] = p.Qty; // 구매가 없는 날짜는 빈칸(DBNull)
+            }
+            table.Rows.Add(row);
+        }
+
+        return table.DefaultView;
+    }
+
+    [RelayCommand]
+    private async Task CancelReceiptsAsync()
+    {
+        var targets = Receipts.Where(r => r.IsChecked && !r.IsCanceled).ToList();
+        if (targets.Count == 0)
+        {
+            await Dialog.InfoAsync("수납취소할 정상 영수건을 체크하세요.");
+            return;
+        }
+
+        if (!await Dialog.ConfirmAsync($"선택한 {targets.Count}건을 수납취소 하시겠습니까?")) return;
+
+        var ok = await RunAsync(async () =>
+        {
+            await _receiptRepo.CancelAsync(targets.Select(t => t.RcpNo));
+            await LoadReceiptsCoreAsync();
+        });
+
+        if (ok) await Dialog.InfoAsync("수납취소 완료");
+    }
+
+    #endregion
+
+    #region 구매 탭
+
+    public ObservableCollection<SetCode> SetCodes { get; } = new();
+    public ObservableCollection<OrderItem> Orders { get; } = new();
+
+    [ObservableProperty] private SetCode? _selectedSetCode;
+    [ObservableProperty] private DateTime _orderDate = DateTime.Today;
+
+    [ObservableProperty] private long _calcAmt;
+    [ObservableProperty] private long _minusAmt;
+    [ObservableProperty] private long _payAmt;
+    [ObservableProperty] private PayAccount _account = PayAccount.Card;
+
+    [RelayCommand]
+    private Task LoadSetCodesAsync() => RunAsync(async () =>
+    {
+        SetCodes.Clear();
+        foreach (var c in await _herbRepo.FindLatestListAsync())
+        {
+            SetCodes.Add(c);
+        }
+    });
+
+    /// <summary>약속처방 더블클릭 → 처방내역에 추가</summary>
+    [RelayCommand]
+    private void AddSetCode()
+    {
+        var code = SelectedSetCode;
+        if (code is null) return;
+
+        Orders.Add(new OrderItem
+        {
+            HerbCd = code.HerbCd,
+            HerbNm = code.HerbNm,
+            BasAmt = code.BasAmt,
+            StockCnt = code.StockCnt,
+            Qty = 1,
+        });
+    }
+
+    [RelayCommand]
+    private void RemoveOrder(OrderItem? item)
+    {
+        if (item is not null) Orders.Remove(item);
+    }
+
+    [RelayCommand]
+    private async Task PayAsync()
+    {
+        if (!HasPatient)
+        {
+            await Dialog.InfoAsync("환자를 먼저 조회하세요.");
+            return;
+        }
+        if (Orders.Count == 0)
+        {
+            await Dialog.InfoAsync("처방내역이 없습니다. 약속처방을 더블클릭해 추가하세요.");
+            return;
+        }
+        if (Orders.Any(o => o.Qty <= 0))
+        {
+            await Dialog.InfoAsync("수량은 1 이상이어야 합니다.");
+            return;
+        }
+        if (PayAmt < 0)
+        {
+            await Dialog.InfoAsync("감액금액은 총계산금액보다 클 수 없습니다.");
+            return;
+        }
+
+        var req = new PaymentRequest(
+            Patient.PtNo,
+            OrderDate.ToString("yyyyMMdd"),
+            Orders.ToList(),
+            CalcAmt,
+            MinusAmt,
+            CardAmt: Account == PayAccount.Card ? PayAmt : 0,
+            CashAmt: Account == PayAccount.Cash ? PayAmt : 0,
+            OnLineAmt: Account == PayAccount.Online ? PayAmt : 0);
+
+        var ok = await RunAsync(async () =>
+        {
+            await _receiptRepo.PayAsync(req);
+            ResetOrder();
+            await LoadReceiptsCoreAsync();
+        });
+
+        if (ok) await Dialog.InfoAsync("수납 완료");
+    }
+
+    partial void OnMinusAmtChanged(long value)
+    {
+        if (value < 0 || value > CalcAmt)
+        {
+            MinusAmt = 0;
+            _ = Dialog.InfoAsync("감액금액은 총계산금액보다 클 수 없습니다.");
+            return;
+        }
+        Recalculate();
+    }
+
+    private void ResetOrder()
+    {
+        Orders.Clear();
+        OrderDate = DateTime.Today;
+        MinusAmt = 0;
+        Account = PayAccount.Card;
+        Recalculate();
+    }
+
+    private void OnOrdersChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.OldItems is not null)
+            foreach (OrderItem o in e.OldItems) o.PropertyChanged -= OnOrderItemChanged;
+        if (e.NewItems is not null)
+            foreach (OrderItem o in e.NewItems) o.PropertyChanged += OnOrderItemChanged;
+
+        Recalculate();
+    }
+
+    private void OnOrderItemChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(OrderItem.CalcAmt)) Recalculate();
+    }
+
+    /// <summary>수납금액 계산</summary>
+    private void Recalculate()
+    {
+        CalcAmt = Orders.Sum(o => o.CalcAmt);
+        if (MinusAmt > CalcAmt) MinusAmt = 0;
+        PayAmt = CalcAmt - MinusAmt;
+    }
+
+    #endregion
+}

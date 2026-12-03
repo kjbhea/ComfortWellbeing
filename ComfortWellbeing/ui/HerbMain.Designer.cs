@@ -40,6 +40,8 @@
             DevExpress.Utils.SerializableAppearanceObject serializableAppearanceObject8 = new DevExpress.Utils.SerializableAppearanceObject();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(HerbMain));
             this.mtsLayoutControl1 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControl();
+            this.BtnSearch = new Mentorsoft.Winform.Framework.Controls.MTSButton();
+            this.BtnCancel = new Mentorsoft.Winform.Framework.Controls.MTSButton();
             this.TxtPayAmt = new Mentorsoft.Winform.Framework.Controls.MTSSpinEdit();
             this.TxtTotalAmt = new Mentorsoft.Winform.Framework.Controls.MTSSpinEdit();
             this.BtnPay = new Mentorsoft.Winform.Framework.Controls.MTSButton();
@@ -82,6 +84,9 @@
             this.mTab2 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlGroup();
             this.mtsLayoutControlGroup8 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlGroup();
             this.mtsLayoutControlItem12 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem();
+            this.mtsLayoutControlItem6 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem();
+            this.emptySpaceItem3 = new DevExpress.XtraLayout.EmptySpaceItem();
+            this.mtsLayoutControlItem21 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem();
             this.mtsLayoutControlGroup9 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlGroup();
             this.mtsLayoutControlItem13 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem();
             this.mTab1 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlGroup();
@@ -104,12 +109,8 @@
             this.mtsLayoutControlItem1 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem();
             this.emptySpaceItem1 = new DevExpress.XtraLayout.EmptySpaceItem();
             this.mtsLayoutControlItem9 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem();
-            this.emptySpaceItem4 = new DevExpress.XtraLayout.EmptySpaceItem();
-            this.BtnCancel = new Mentorsoft.Winform.Framework.Controls.MTSButton();
-            this.mtsLayoutControlItem6 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem();
-            this.emptySpaceItem3 = new DevExpress.XtraLayout.EmptySpaceItem();
-            this.BtnSearch = new Mentorsoft.Winform.Framework.Controls.MTSButton();
-            this.mtsLayoutControlItem21 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem();
+            this.BtnPrintAddr = new Mentorsoft.Winform.Framework.Controls.MTSButton();
+            this.mtsLayoutControlItem25 = new Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem();
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControl1)).BeginInit();
             this.mtsLayoutControl1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.TxtPayAmt.Properties)).BeginInit();
@@ -153,6 +154,9 @@
             ((System.ComponentModel.ISupportInitialize)(this.mTab2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlGroup8)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem12)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem6)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem3)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem21)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlGroup9)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem13)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.mTab1)).BeginInit();
@@ -175,16 +179,14 @@
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem9)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem4)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem6)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem3)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem21)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem25)).BeginInit();
             this.SuspendLayout();
             // 
             // mtsLayoutControl1
             // 
             this.mtsLayoutControl1.AControlName = "mtsLayoutControl1";
             this.mtsLayoutControl1.AllowCustomization = false;
+            this.mtsLayoutControl1.Controls.Add(this.BtnPrintAddr);
             this.mtsLayoutControl1.Controls.Add(this.BtnSearch);
             this.mtsLayoutControl1.Controls.Add(this.BtnCancel);
             this.mtsLayoutControl1.Controls.Add(this.TxtPayAmt);
@@ -221,6 +223,54 @@
             this.mtsLayoutControl1.Size = new System.Drawing.Size(1370, 947);
             this.mtsLayoutControl1.TabIndex = 1;
             this.mtsLayoutControl1.Text = "mtsLayoutControl1";
+            // 
+            // BtnSearch
+            // 
+            this.BtnSearch.AControlName = "BtnSearch";
+            this.BtnSearch.Appearance.Font = new System.Drawing.Font("나눔고딕", 10F);
+            this.BtnSearch.Appearance.Options.UseFont = true;
+            this.BtnSearch.ButtonText = "조회";
+            this.BtnSearch.ButtonType = DevExpress.XtraEditors.Controls.PaintStyles.Default;
+            this.BtnSearch.IconType = Mentorsoft.Winform.Framework.Controls.ButtonIconType.Search;
+            this.BtnSearch.IdeaToolTip = null;
+            this.BtnSearch.ImageOptions.SvgImage = ((DevExpress.Utils.Svg.SvgImage)(resources.GetObject("BtnSearch.ImageOptions.SvgImage")));
+            this.BtnSearch.ImageOptions.SvgImageSize = new System.Drawing.Size(18, 18);
+            this.BtnSearch.IsHasRole = true;
+            this.BtnSearch.IsLabelIcon = true;
+            this.BtnSearch.IsValidationParentIMTSEditControl = false;
+            this.BtnSearch.Location = new System.Drawing.Point(1175, 95);
+            this.BtnSearch.MinimumSize = new System.Drawing.Size(0, 24);
+            this.BtnSearch.MTSEnable = true;
+            this.BtnSearch.MTSVisibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+            this.BtnSearch.Name = "BtnSearch";
+            this.BtnSearch.Size = new System.Drawing.Size(90, 24);
+            this.BtnSearch.TabIndex = 28;
+            this.BtnSearch.Text = "조회";
+            this.BtnSearch.Click += new System.EventHandler(this.BtnSearch_Click);
+            // 
+            // BtnCancel
+            // 
+            this.BtnCancel.AControlName = "BtnCancel";
+            this.BtnCancel.Appearance.Font = new System.Drawing.Font("나눔고딕", 10F);
+            this.BtnCancel.Appearance.Options.UseFont = true;
+            this.BtnCancel.ButtonText = "수납취소";
+            this.BtnCancel.ButtonType = DevExpress.XtraEditors.Controls.PaintStyles.Default;
+            this.BtnCancel.IconType = Mentorsoft.Winform.Framework.Controls.ButtonIconType.Delete;
+            this.BtnCancel.IdeaToolTip = null;
+            this.BtnCancel.ImageOptions.SvgImage = ((DevExpress.Utils.Svg.SvgImage)(resources.GetObject("BtnCancel.ImageOptions.SvgImage")));
+            this.BtnCancel.ImageOptions.SvgImageSize = new System.Drawing.Size(18, 18);
+            this.BtnCancel.IsHasRole = true;
+            this.BtnCancel.IsLabelIcon = true;
+            this.BtnCancel.IsValidationParentIMTSEditControl = false;
+            this.BtnCancel.Location = new System.Drawing.Point(1269, 95);
+            this.BtnCancel.MinimumSize = new System.Drawing.Size(0, 24);
+            this.BtnCancel.MTSEnable = true;
+            this.BtnCancel.MTSVisibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+            this.BtnCancel.Name = "BtnCancel";
+            this.BtnCancel.Size = new System.Drawing.Size(90, 24);
+            this.BtnCancel.TabIndex = 27;
+            this.BtnCancel.Text = "수납취소";
+            this.BtnCancel.Click += new System.EventHandler(this.BtnCancel_Click);
             // 
             // TxtPayAmt
             // 
@@ -1218,7 +1268,7 @@
             this.mtsLayoutControlItem1,
             this.emptySpaceItem1,
             this.mtsLayoutControlItem9,
-            this.emptySpaceItem4});
+            this.mtsLayoutControlItem25});
             this.mtsLayoutControlGroup5.Location = new System.Drawing.Point(0, 0);
             this.mtsLayoutControlGroup5.MTSEnable = true;
             this.mtsLayoutControlGroup5.MTSExpandButtonVisible = false;
@@ -1442,6 +1492,50 @@
             this.mtsLayoutControlItem12.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
             this.mtsLayoutControlItem12.TextToControlDistance = 0;
             this.mtsLayoutControlItem12.TextVisible = false;
+            // 
+            // mtsLayoutControlItem6
+            // 
+            this.mtsLayoutControlItem6.AControlName = "mtsLayoutControlItem6";
+            this.mtsLayoutControlItem6.AppearanceItemCaption.Font = new System.Drawing.Font("나눔고딕", 10F);
+            this.mtsLayoutControlItem6.AppearanceItemCaption.Options.UseFont = true;
+            this.mtsLayoutControlItem6.Caption = "mtsLayoutControlItem6";
+            this.mtsLayoutControlItem6.Control = this.BtnCancel;
+            this.mtsLayoutControlItem6.Location = new System.Drawing.Point(728, 0);
+            this.mtsLayoutControlItem6.MaxSize = new System.Drawing.Size(94, 28);
+            this.mtsLayoutControlItem6.MinSize = new System.Drawing.Size(94, 28);
+            this.mtsLayoutControlItem6.MTSEnable = true;
+            this.mtsLayoutControlItem6.MTSVisibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+            this.mtsLayoutControlItem6.Name = "mtsLayoutControlItem6";
+            this.mtsLayoutControlItem6.Size = new System.Drawing.Size(94, 28);
+            this.mtsLayoutControlItem6.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            this.mtsLayoutControlItem6.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
+            this.mtsLayoutControlItem6.TextToControlDistance = 0;
+            this.mtsLayoutControlItem6.TextVisible = false;
+            // 
+            // emptySpaceItem3
+            // 
+            this.emptySpaceItem3.Location = new System.Drawing.Point(0, 0);
+            this.emptySpaceItem3.Name = "emptySpaceItem3";
+            this.emptySpaceItem3.Size = new System.Drawing.Size(634, 28);
+            // 
+            // mtsLayoutControlItem21
+            // 
+            this.mtsLayoutControlItem21.AControlName = "mtsLayoutControlItem21";
+            this.mtsLayoutControlItem21.AppearanceItemCaption.Font = new System.Drawing.Font("나눔고딕", 10F);
+            this.mtsLayoutControlItem21.AppearanceItemCaption.Options.UseFont = true;
+            this.mtsLayoutControlItem21.Caption = "mtsLayoutControlItem21";
+            this.mtsLayoutControlItem21.Control = this.BtnSearch;
+            this.mtsLayoutControlItem21.Location = new System.Drawing.Point(634, 0);
+            this.mtsLayoutControlItem21.MaxSize = new System.Drawing.Size(94, 28);
+            this.mtsLayoutControlItem21.MinSize = new System.Drawing.Size(94, 28);
+            this.mtsLayoutControlItem21.MTSEnable = true;
+            this.mtsLayoutControlItem21.MTSVisibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+            this.mtsLayoutControlItem21.Name = "mtsLayoutControlItem21";
+            this.mtsLayoutControlItem21.Size = new System.Drawing.Size(94, 28);
+            this.mtsLayoutControlItem21.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            this.mtsLayoutControlItem21.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
+            this.mtsLayoutControlItem21.TextToControlDistance = 0;
+            this.mtsLayoutControlItem21.TextVisible = false;
             // 
             // mtsLayoutControlGroup9
             // 
@@ -1854,103 +1948,47 @@
             this.mtsLayoutControlItem9.TextSize = new System.Drawing.Size(110, 29);
             this.mtsLayoutControlItem9.TextToControlDistance = 5;
             // 
-            // emptySpaceItem4
+            // BtnPrintAddr
             // 
-            this.emptySpaceItem4.Location = new System.Drawing.Point(0, 227);
-            this.emptySpaceItem4.Name = "emptySpaceItem4";
-            this.emptySpaceItem4.Size = new System.Drawing.Size(115, 39);
+            this.BtnPrintAddr.AControlName = "BtnPrintAddr";
+            this.BtnPrintAddr.Appearance.Font = new System.Drawing.Font("나눔고딕", 10F);
+            this.BtnPrintAddr.Appearance.Options.UseFont = true;
+            this.BtnPrintAddr.ButtonText = "주소출력";
+            this.BtnPrintAddr.ButtonType = DevExpress.XtraEditors.Controls.PaintStyles.Default;
+            this.BtnPrintAddr.IconType = Mentorsoft.Winform.Framework.Controls.ButtonIconType.Search;
+            this.BtnPrintAddr.IdeaToolTip = null;
+            this.BtnPrintAddr.ImageOptions.SvgImage = ((DevExpress.Utils.Svg.SvgImage)(resources.GetObject("BtnPrintAddr.ImageOptions.SvgImage")));
+            this.BtnPrintAddr.ImageOptions.SvgImageSize = new System.Drawing.Size(18, 18);
+            this.BtnPrintAddr.IsHasRole = true;
+            this.BtnPrintAddr.IsLabelIcon = true;
+            this.BtnPrintAddr.IsValidationParentIMTSEditControl = false;
+            this.BtnPrintAddr.Location = new System.Drawing.Point(3, 230);
+            this.BtnPrintAddr.MinimumSize = new System.Drawing.Size(0, 24);
+            this.BtnPrintAddr.MTSEnable = true;
+            this.BtnPrintAddr.MTSVisibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+            this.BtnPrintAddr.Name = "BtnPrintAddr";
+            this.BtnPrintAddr.Size = new System.Drawing.Size(111, 35);
+            this.BtnPrintAddr.TabIndex = 29;
+            this.BtnPrintAddr.Text = "주소출력";
+            this.BtnPrintAddr.Click += new System.EventHandler(this.BtnPrintAddr_Click);
             // 
-            // BtnCancel
+            // mtsLayoutControlItem25
             // 
-            this.BtnCancel.AControlName = "BtnCancel";
-            this.BtnCancel.Appearance.Font = new System.Drawing.Font("나눔고딕", 10F);
-            this.BtnCancel.Appearance.Options.UseFont = true;
-            this.BtnCancel.ButtonText = "수납취소";
-            this.BtnCancel.ButtonType = DevExpress.XtraEditors.Controls.PaintStyles.Default;
-            this.BtnCancel.IconType = Mentorsoft.Winform.Framework.Controls.ButtonIconType.Delete;
-            this.BtnCancel.IdeaToolTip = null;
-            this.BtnCancel.ImageOptions.SvgImage = ((DevExpress.Utils.Svg.SvgImage)(resources.GetObject("mtsButton1.ImageOptions.SvgImage")));
-            this.BtnCancel.ImageOptions.SvgImageSize = new System.Drawing.Size(18, 18);
-            this.BtnCancel.IsHasRole = true;
-            this.BtnCancel.IsLabelIcon = true;
-            this.BtnCancel.IsValidationParentIMTSEditControl = false;
-            this.BtnCancel.Location = new System.Drawing.Point(1269, 95);
-            this.BtnCancel.MinimumSize = new System.Drawing.Size(0, 24);
-            this.BtnCancel.MTSEnable = true;
-            this.BtnCancel.MTSVisibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
-            this.BtnCancel.Name = "BtnCancel";
-            this.BtnCancel.Size = new System.Drawing.Size(90, 24);
-            this.BtnCancel.TabIndex = 27;
-            this.BtnCancel.Text = "수납취소";
-            this.BtnCancel.Click += new System.EventHandler(this.BtnCancel_Click);
-            // 
-            // mtsLayoutControlItem6
-            // 
-            this.mtsLayoutControlItem6.AControlName = "mtsLayoutControlItem6";
-            this.mtsLayoutControlItem6.AppearanceItemCaption.Font = new System.Drawing.Font("나눔고딕", 10F);
-            this.mtsLayoutControlItem6.AppearanceItemCaption.Options.UseFont = true;
-            this.mtsLayoutControlItem6.Caption = "mtsLayoutControlItem6";
-            this.mtsLayoutControlItem6.Control = this.BtnCancel;
-            this.mtsLayoutControlItem6.Location = new System.Drawing.Point(728, 0);
-            this.mtsLayoutControlItem6.MaxSize = new System.Drawing.Size(94, 28);
-            this.mtsLayoutControlItem6.MinSize = new System.Drawing.Size(94, 28);
-            this.mtsLayoutControlItem6.MTSEnable = true;
-            this.mtsLayoutControlItem6.MTSVisibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
-            this.mtsLayoutControlItem6.Name = "mtsLayoutControlItem6";
-            this.mtsLayoutControlItem6.Size = new System.Drawing.Size(94, 28);
-            this.mtsLayoutControlItem6.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
-            this.mtsLayoutControlItem6.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
-            this.mtsLayoutControlItem6.TextToControlDistance = 0;
-            this.mtsLayoutControlItem6.TextVisible = false;
-            // 
-            // emptySpaceItem3
-            // 
-            this.emptySpaceItem3.Location = new System.Drawing.Point(0, 0);
-            this.emptySpaceItem3.Name = "emptySpaceItem3";
-            this.emptySpaceItem3.Size = new System.Drawing.Size(634, 28);
-            // 
-            // BtnSearch
-            // 
-            this.BtnSearch.AControlName = "BtnSearch";
-            this.BtnSearch.Appearance.Font = new System.Drawing.Font("나눔고딕", 10F);
-            this.BtnSearch.Appearance.Options.UseFont = true;
-            this.BtnSearch.ButtonText = "조회";
-            this.BtnSearch.ButtonType = DevExpress.XtraEditors.Controls.PaintStyles.Default;
-            this.BtnSearch.IconType = Mentorsoft.Winform.Framework.Controls.ButtonIconType.Search;
-            this.BtnSearch.IdeaToolTip = null;
-            this.BtnSearch.ImageOptions.SvgImage = ((DevExpress.Utils.Svg.SvgImage)(resources.GetObject("mtsButton2.ImageOptions.SvgImage")));
-            this.BtnSearch.ImageOptions.SvgImageSize = new System.Drawing.Size(18, 18);
-            this.BtnSearch.IsHasRole = true;
-            this.BtnSearch.IsLabelIcon = true;
-            this.BtnSearch.IsValidationParentIMTSEditControl = false;
-            this.BtnSearch.Location = new System.Drawing.Point(1175, 95);
-            this.BtnSearch.MinimumSize = new System.Drawing.Size(0, 24);
-            this.BtnSearch.MTSEnable = true;
-            this.BtnSearch.MTSVisibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
-            this.BtnSearch.Name = "BtnSearch";
-            this.BtnSearch.Size = new System.Drawing.Size(90, 24);
-            this.BtnSearch.TabIndex = 28;
-            this.BtnSearch.Text = "조회";
-            this.BtnSearch.Click += new System.EventHandler(this.BtnSearch_Click);
-            // 
-            // mtsLayoutControlItem21
-            // 
-            this.mtsLayoutControlItem21.AControlName = "mtsLayoutControlItem21";
-            this.mtsLayoutControlItem21.AppearanceItemCaption.Font = new System.Drawing.Font("나눔고딕", 10F);
-            this.mtsLayoutControlItem21.AppearanceItemCaption.Options.UseFont = true;
-            this.mtsLayoutControlItem21.Caption = "mtsLayoutControlItem21";
-            this.mtsLayoutControlItem21.Control = this.BtnSearch;
-            this.mtsLayoutControlItem21.Location = new System.Drawing.Point(634, 0);
-            this.mtsLayoutControlItem21.MaxSize = new System.Drawing.Size(94, 28);
-            this.mtsLayoutControlItem21.MinSize = new System.Drawing.Size(94, 28);
-            this.mtsLayoutControlItem21.MTSEnable = true;
-            this.mtsLayoutControlItem21.MTSVisibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
-            this.mtsLayoutControlItem21.Name = "mtsLayoutControlItem21";
-            this.mtsLayoutControlItem21.Size = new System.Drawing.Size(94, 28);
-            this.mtsLayoutControlItem21.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
-            this.mtsLayoutControlItem21.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
-            this.mtsLayoutControlItem21.TextToControlDistance = 0;
-            this.mtsLayoutControlItem21.TextVisible = false;
+            this.mtsLayoutControlItem25.AControlName = "mtsLayoutControlItem25";
+            this.mtsLayoutControlItem25.AppearanceItemCaption.Font = new System.Drawing.Font("나눔고딕", 10F);
+            this.mtsLayoutControlItem25.AppearanceItemCaption.Options.UseFont = true;
+            this.mtsLayoutControlItem25.Caption = "mtsLayoutControlItem25";
+            this.mtsLayoutControlItem25.Control = this.BtnPrintAddr;
+            this.mtsLayoutControlItem25.Location = new System.Drawing.Point(0, 227);
+            this.mtsLayoutControlItem25.MinSize = new System.Drawing.Size(58, 28);
+            this.mtsLayoutControlItem25.MTSEnable = true;
+            this.mtsLayoutControlItem25.MTSVisibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+            this.mtsLayoutControlItem25.Name = "mtsLayoutControlItem25";
+            this.mtsLayoutControlItem25.Size = new System.Drawing.Size(115, 39);
+            this.mtsLayoutControlItem25.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            this.mtsLayoutControlItem25.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
+            this.mtsLayoutControlItem25.TextToControlDistance = 0;
+            this.mtsLayoutControlItem25.TextVisible = false;
             // 
             // HerbMain
             // 
@@ -2009,6 +2047,9 @@
             ((System.ComponentModel.ISupportInitialize)(this.mTab2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlGroup8)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem12)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem6)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem3)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem21)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlGroup9)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem13)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.mTab1)).EndInit();
@@ -2031,10 +2072,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem9)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem4)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem6)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem3)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem21)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.mtsLayoutControlItem25)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -2090,7 +2128,6 @@
         private Mentorsoft.Winform.Framework.Controls.MTSLayoutControlGroup mtsLayoutControlGroup6;
         private Mentorsoft.Winform.Framework.Controls.MTSLayoutControlGroup mtsLayoutControlGroup7;
         private Mentorsoft.Winform.Framework.Controls.MTSLayoutControlGroup mtsLayoutControlGroup9;
-        private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem4;
         private Mentorsoft.Winform.Framework.Controls.MTSSpinEdit TxtMinusAmt;
         private Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem mtsLayoutControlItem17;
         private Mentorsoft.Winform.Framework.Controls.MTSButton BtnPay;
@@ -2111,5 +2148,7 @@
         private Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem mtsLayoutControlItem6;
         private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem3;
         private Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem mtsLayoutControlItem21;
+        private Mentorsoft.Winform.Framework.Controls.MTSButton BtnPrintAddr;
+        private Mentorsoft.Winform.Framework.Controls.MTSLayoutControlItem mtsLayoutControlItem25;
     }
 }

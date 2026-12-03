@@ -1,0 +1,40 @@
+<ui:FluentWindow x:Class="ComfortWellbeing.Desktop.Views.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:views="clr-namespace:ComfortWellbeing.Desktop.Views"
+                 Title="ComfortWellbeing"
+                 Width="1440" Height="900"
+                 MinWidth="1100" MinHeight="700"
+                 WindowStartupLocation="CenterScreen"
+                 WindowState="Maximized"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="척편한웰빙" />
+
+        <!-- 상단 메뉴 (기존 MenuStrip: 메인업무 / 코드관리) -->
+        <Grid Grid.Row="1" Margin="16,4,16,8">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <ui:Button x:Name="BtnHerbCode"
+                           Content="코드관리"
+                           Icon="{ui:SymbolIcon Database24}"
+                           Margin="0,0,8,0"
+                           Click="OpenHerbCode_Click" />
+                <ui:Button x:Name="BtnSettings"
+                           Content="환경설정"
+                           Icon="{ui:SymbolIcon Settings24}"
+                           Click="OpenSettings_Click" />
+            </StackPanel>
+        </Grid>
+
+        <views:HerbMainView Grid.Row="2" Margin="16,0,16,16" />
+    </Grid>
+</ui:FluentWindow>

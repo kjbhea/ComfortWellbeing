@@ -1,0 +1,165 @@
+<ui:FluentWindow x:Class="ComfortWellbeing.Desktop.Views.HerbCodeWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:vm="clr-namespace:ComfortWellbeing.Desktop.ViewModels"
+                 xmlns:views="clr-namespace:ComfortWellbeing.Desktop.Views"
+                 mc:Ignorable="d"
+                 d:DataContext="{d:DesignInstance vm:HerbCodeViewModel}"
+                 Title="코드관리"
+                 Width="1200" Height="720" MinWidth="960" MinHeight="560"
+                 WindowStartupLocation="CenterOwner"
+                 ShowInTaskbar="False"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar x:Name="TitleBarControl" Grid.Row="0" Title="코드관리" ShowMinimize="False" />
+
+        <!-- 툴바 -->
+        <Grid Grid.Row="1" Margin="16,4,16,8">
+            <ui:TextBlock x:Name="HeaderText" Text="영양제 코드관리" FontTypography="Subtitle" VerticalAlignment="Center" />
+            <StackPanel x:Name="EditButtons" Orientation="Horizontal" HorizontalAlignment="Right">
+                <ui:Button Content="조회" Icon="{ui:SymbolIcon Search24}" Margin="0,0,8,0" Command="{Binding SearchCommand}" />
+                <ui:Button Content="신규" Icon="{ui:SymbolIcon Add24}" Margin="0,0,8,0" Command="{Binding NewCommand}" />
+                <ui:Button Content="저장" Icon="{ui:SymbolIcon Save24}" Margin="0,0,8,0" Appearance="Primary" Command="{Binding SaveCommand}" />
+                <ui:Button Content="삭제" Icon="{ui:SymbolIcon Delete24}" Appearance="Danger" Command="{Binding DeleteCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="16,0,16,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ListColumn" Width="460" />
+                <ColumnDefinition x:Name="GapColumn" Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 영양제 목록 -->
+            <ui:Card x:Name="ListCard" Grid.Column="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <DockPanel>
+                    <ui:TextBlock DockPanel.Dock="Top" Text="영양제 목록" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                    <ui:DataGrid Style="{StaticResource ListGrid}"
+                              ItemsSource="{Binding Codes}"
+                              SelectedItem="{Binding SelectedCode}">
+                        <ui:DataGrid.Columns>
+                            <DataGridTextColumn Header="코드" Width="100" Binding="{Binding HerbCd}"
+                                                ElementStyle="{StaticResource CenterCell}" />
+                            <DataGridTextColumn Header="명칭" Width="*" Binding="{Binding HerbNm}" />
+                            <DataGridTextColumn Header="제조사" Width="140" Binding="{Binding Company}" />
+                        </ui:DataGrid.Columns>
+                    </ui:DataGrid>
+                </DockPanel>
+            </ui:Card>
+
+            <!-- 영양제 코드 상세 -->
+            <ui:Card x:Name="DetailCard" Grid.Column="2" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <DockPanel>
+                    <ui:TextBlock DockPanel.Dock="Top" Text="영양제 코드" FontTypography="BodyStrong" Margin="0,0,0,8" />
+
+                    <Grid>
+                        <Grid.Resources>
+                            <Style TargetType="ui:TextBox" BasedOn="{StaticResource {x:Type ui:TextBox}}">
+                                <Setter Property="Margin" Value="0,0,0,12" />
+                                <!-- 코드조회 모드에서는 읽기 전용 -->
+                                <Setter Property="IsReadOnly" Value="{Binding IsLookup}" />
+                            </Style>
+                            <Style TargetType="ui:NumberBox" BasedOn="{StaticResource {x:Type ui:NumberBox}}">
+                                <Setter Property="IsReadOnly" Value="{Binding IsLookup}" />
+                            </Style>
+                            <Style TargetType="ui:CalendarDatePicker" BasedOn="{StaticResource DateField}">
+                                <Setter Property="IsEnabled" Value="{Binding IsLookup, Converter={StaticResource InverseBool}}" />
+                            </Style>
+                        </Grid.Resources>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="24" />
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- 코드 / 적용일자 -->
+                        <ui:TextBlock Grid.Row="0" Grid.Column="0" Text="코드" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
+                        <ui:TextBox Grid.Row="0" Grid.Column="1" x:Name="HerbCdBox"
+                                    Text="{Binding Current.HerbCd, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:TextBlock Grid.Row="0" Grid.Column="3" Text="적용일자" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
+                        <ComboBox Grid.Row="0" Grid.Column="4" Margin="0,0,0,12"
+                                  ItemsSource="{Binding AplDates}"
+                                  SelectedItem="{Binding SelectedAplDate}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <ui:TextBlock Text="{Binding Converter={StaticResource Ymd}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+
+                        <!-- 시작일자 / 종료일자 -->
+                        <ui:TextBlock Grid.Row="1" Grid.Column="0" Text="시작일자" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
+                        <ui:CalendarDatePicker Grid.Row="1" Grid.Column="1" Margin="0,0,0,12" HorizontalAlignment="Stretch"
+                                                 Icon="{ui:SymbolIcon CalendarLtr24}"
+                                                 Date="{Binding Current.AplFrDate, Converter={StaticResource Ymd}, Mode=TwoWay}" />
+                        <ui:TextBlock Grid.Row="1" Grid.Column="3" Text="종료일자" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
+                        <ui:CalendarDatePicker Grid.Row="1" Grid.Column="4" Margin="0,0,0,12" HorizontalAlignment="Stretch"
+                                                 Icon="{ui:SymbolIcon CalendarLtr24}"
+                                                 Date="{Binding Current.AplToDate, Converter={StaticResource Ymd}, Mode=TwoWay}" />
+
+                        <!-- 한글명칭 / 제조사 -->
+                        <ui:TextBlock Grid.Row="2" Grid.Column="0" Text="한글명칭" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
+                        <ui:TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Current.HerbNm, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:TextBlock Grid.Row="2" Grid.Column="3" Text="제조사" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
+                        <ui:TextBox Grid.Row="2" Grid.Column="4" Text="{Binding Current.Company, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <!-- 단가 / 총량 -->
+                        <ui:TextBlock Grid.Row="3" Grid.Column="0" Text="단가" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
+                        <ui:NumberBox Grid.Row="3" Grid.Column="1" Margin="0,0,0,12"
+                                      Minimum="0" Maximum="99999" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
+                                      Value="{Binding Current.BasAmt, Converter={StaticResource LongToDouble}}" />
+                        <ui:TextBlock Grid.Row="3" Grid.Column="3" Text="총량" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
+                        <ui:NumberBox Grid.Row="3" Grid.Column="4" Margin="0,0,0,12"
+                                      Minimum="0" Maximum="99999" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
+                                      Value="{Binding Current.TotalQty, Converter={StaticResource LongToDouble}}" />
+
+                        <!-- 1회섭취량 / 분량 -->
+                        <ui:TextBlock Grid.Row="4" Grid.Column="0" Text="1회섭취량" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
+                        <ui:NumberBox Grid.Row="4" Grid.Column="1" Margin="0,0,0,12"
+                                      Minimum="0" Maximum="99999" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
+                                      Value="{Binding Current.Qty, Converter={StaticResource LongToDouble}}" />
+                        <ui:TextBlock Grid.Row="4" Grid.Column="3" Text="분량" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
+                        <ui:NumberBox Grid.Row="4" Grid.Column="4" Margin="0,0,0,12"
+                                      Minimum="0" Maximum="99999" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
+                                      Value="{Binding Current.Cnt, Converter={StaticResource LongToDouble}}" />
+
+                        <!-- 성분 -->
+                        <ui:TextBlock Grid.Row="5" Grid.Column="0" Text="성분" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   VerticalAlignment="Top" Margin="0,8,8,0" />
+                        <ui:TextBox x:Name="IngredientBox" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="4"
+                                    MinHeight="160" TextWrapping="Wrap" AcceptsReturn="True"
+                                    VerticalContentAlignment="Top" VerticalAlignment="Stretch"
+                                    views:TextBoxScroll.VerticalScrollBar="Auto"
+                                    Text="{Binding Current.Ingredient, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+                </DockPanel>
+            </ui:Card>
+
+            <ui:ProgressRing Grid.ColumnSpan="3" IsIndeterminate="True"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

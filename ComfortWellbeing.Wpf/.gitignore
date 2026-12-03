@@ -1,0 +1,4 @@
+bin/
+obj/
+# 실제 DB 비밀번호가 들어가는 로컬 설정 (커밋 금지)
+appsettings.local.json
