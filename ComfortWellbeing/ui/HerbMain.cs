@@ -1,9 +1,11 @@
 ﻿using ComfortWellbeing.model;
 using DevExpress.Utils.Extensions;
+using DevExpress.XtraReports.UI;
 using Mentorsoft.Winform.Framework.Controls;
 using Mentorsoft.Winform.Framework.Core;
 using Mentorsoft.Winform.Framework.Core.Enums;
 using Mentorsoft.Winform.Framework.Core.Extension;
+using PrintPatientAddr;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -345,6 +347,16 @@ namespace ComfortWellbeing
             {
                 e.Appearance.ForeColor = Color.Red;
             }
+        }
+
+        private void BtnPrintAddr_Click(object sender, EventArgs e)
+        {
+            RptAddr rpt = new RptAddr(Model.Patient);
+            rpt.RequestParameters = false;
+
+            ReportPrintTool tool = new ReportPrintTool(rpt);
+            tool.AutoShowParametersPanel = false;
+            tool.ShowPreview();
         }
     }
 }
