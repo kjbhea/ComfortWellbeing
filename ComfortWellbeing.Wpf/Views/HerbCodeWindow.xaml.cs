@@ -15,6 +15,7 @@ public partial class HerbCodeWindow : FluentWindow
 
         _vm.FocusCodeRequested += () => HerbCdBox.Focus();
         Loaded += OnLoaded;
+        Loaded += (_, _) => Services.ThemeService.Watch(this);
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)

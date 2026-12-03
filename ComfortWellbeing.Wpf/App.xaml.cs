@@ -22,6 +22,10 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         DispatcherUnhandledException += OnUnhandledException;
+
+        // 저장된 테마 적용 (환경설정에서 변경 가능)
+        ThemeService.Apply(ThemeService.Load());
+
         base.OnStartup(e);
     }
 

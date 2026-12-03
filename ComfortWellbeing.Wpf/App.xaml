@@ -18,7 +18,7 @@
             <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
             <!-- 날짜는 yyyy-MM-dd (ko-KR Short) -->
-            <Style TargetType="DatePicker" BasedOn="{StaticResource {x:Type DatePicker}}">
+            <Style TargetType="DatePicker" BasedOn="{StaticResource DefaultDatePickerStyle}">
                 <Setter Property="SelectedDateFormat" Value="Short" />
             </Style>
 

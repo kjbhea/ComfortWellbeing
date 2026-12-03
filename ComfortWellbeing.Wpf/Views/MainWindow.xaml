@@ -24,8 +24,13 @@
         <Grid Grid.Row="1" Margin="16,4,16,8">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button Content="코드관리"
-                           Icon="{ui:SymbolIcon Settings24}"
+                           Icon="{ui:SymbolIcon Database24}"
+                           Margin="0,0,8,0"
                            Click="OpenHerbCode_Click" />
+                <ui:Button x:Name="BtnSettings"
+                           Content="환경설정"
+                           Icon="{ui:SymbolIcon Settings24}"
+                           Click="OpenSettings_Click" />
             </StackPanel>
         </Grid>
 
