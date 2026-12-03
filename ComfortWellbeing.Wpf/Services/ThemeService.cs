@@ -1,12 +1,14 @@
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Media;
 using Microsoft.Win32;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
 namespace ComfortWellbeing.Desktop.Services;
 
+/// <summary>밝기 모드</summary>
 public enum AppThemeMode
 {
     /// <summary>Windows 설정을 따름</summary>
@@ -15,8 +17,24 @@ public enum AppThemeMode
     Dark,
 }
 
+/// <summary>강조색 (버튼, 선택 표시, 금액 등)</summary>
+public enum AppAccent
+{
+    /// <summary>Windows 강조색을 따름</summary>
+    System,
+    Blue,
+    Green,
+    Teal,
+    Purple,
+    Pink,
+    Orange,
+    Red,
+}
+
+public sealed record AccentOption(AppAccent Accent, string Name, Color Color);
+
 /// <summary>
-/// 테마 적용 및 저장.
+/// 테마(밝기 모드 + 강조색) 적용 및 저장.
 /// 설정은 %LocalAppData%\ComfortWellbeing\settings.json 에 사용자별로 저장한다.
 /// </summary>
 public static class ThemeService
@@ -27,65 +45,102 @@ public static class ThemeService
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "ComfortWellbeing", "settings.json");
 
-    private sealed record UserSettings(AppThemeMode Theme);
+    private sealed record UserSettings(AppThemeMode Theme, AppAccent Accent = AppAccent.System);
 
-    public static AppThemeMode Current { get; private set; } = AppThemeMode.System;
+    /// <summary>선택 가능한 강조색 목록</summary>
+    public static IReadOnlyList<AccentOption> Accents { get; } = new[]
+    {
+        new AccentOption(AppAccent.System, "시스템", default),
+        new AccentOption(AppAccent.Blue, "블루", Color.FromRgb(0x00, 0x78, 0xD4)),
+        new AccentOption(AppAccent.Green, "그린", Color.FromRgb(0x10, 0x7C, 0x10)),
+        new AccentOption(AppAccent.Teal, "틸", Color.FromRgb(0x03, 0x83, 0x87)),
+        new AccentOption(AppAccent.Purple, "퍼플", Color.FromRgb(0x87, 0x64, 0xB8)),
+        new AccentOption(AppAccent.Pink, "핑크", Color.FromRgb(0xE3, 0x00, 0x8C)),
+        new AccentOption(AppAccent.Orange, "오렌지", Color.FromRgb(0xCA, 0x50, 0x10)),
+        new AccentOption(AppAccent.Red, "레드", Color.FromRgb(0xC4, 0x2B, 0x1C)),
+    };
 
-    /// <summary>저장된 테마를 불러온다. 없거나 읽을 수 없으면 System.</summary>
-    public static AppThemeMode Load()
+    public static AppThemeMode CurrentMode { get; private set; } = AppThemeMode.System;
+    public static AppAccent CurrentAccent { get; private set; } = AppAccent.System;
+
+    private static bool _listening;
+
+    /// <summary>저장된 설정을 불러온다. 없거나 읽을 수 없으면 시스템 설정.</summary>
+    public static (AppThemeMode Mode, AppAccent Accent) Load()
     {
         try
         {
             if (File.Exists(SettingsPath))
             {
                 var s = JsonSerializer.Deserialize<UserSettings>(File.ReadAllText(SettingsPath));
-                if (s is not null && Enum.IsDefined(s.Theme)) return s.Theme;
+                if (s is not null)
+                {
+                    return (Enum.IsDefined(s.Theme) ? s.Theme : AppThemeMode.System,
+                            Enum.IsDefined(s.Accent) ? s.Accent : AppAccent.System);
+                }
             }
         }
         catch
         {
             // 설정 파일이 깨졌으면 기본값 사용
         }
-        return AppThemeMode.System;
+        return (AppThemeMode.System, AppAccent.System);
     }
 
-    public static void Save(AppThemeMode mode)
+    public static void Save(AppThemeMode mode, AppAccent accent)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-        File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new UserSettings(mode)));
+        File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new UserSettings(mode, accent)));
     }
 
     /// <summary>테마를 앱 전체(열려 있는 모든 창)에 적용</summary>
-    public static void Apply(AppThemeMode mode)
+    public static void Apply(AppThemeMode mode, AppAccent accent)
     {
-        Current = mode;
+        CurrentMode = mode;
+        CurrentAccent = accent;
 
-        var theme = mode switch
-        {
-            AppThemeMode.Light => ApplicationTheme.Light,
-            AppThemeMode.Dark => ApplicationTheme.Dark,
-            _ => IsSystemDark() ? ApplicationTheme.Dark : ApplicationTheme.Light,
-        };
-        ApplicationThemeManager.Apply(theme, Backdrop, true);
+        var theme = Resolve(mode);
 
-        // '시스템 설정'일 때만 Windows 테마 변경을 따라감
-        foreach (var window in Application.Current.Windows.OfType<Window>())
+        // 강조색을 먼저 바꾼 뒤 테마 사전을 불러와야 버튼 등 테마 사전이 고정 참조하는 색까지 바뀐다.
+        // (강조색은 밝기 모드에 따라 명도가 다르게 계산되므로 theme 을 함께 넘긴다)
+        if (accent == AppAccent.System)
         {
-            Watch(window);
+            ApplicationAccentColorManager.ApplySystemAccent();
+        }
+        ApplicationAccentColorManager.Apply(ColorOf(accent), theme, false, accent == AppAccent.System);
+        ApplicationThemeManager.Apply(theme, Backdrop, false);
+
+        // Windows 테마/강조색 변경 감지 → 시스템 설정을 쓰는 항목이 있으면 다시 적용
+        if (!_listening)
+        {
+            SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+            _listening = true;
         }
     }
 
-    /// <summary>창이 새로 열릴 때 호출: 시스템 모드면 Windows 테마 변경 감시</summary>
-    public static void Watch(Window window)
+    /// <summary>모드가 실제로 어떤 테마(라이트/다크)가 되는지</summary>
+    public static ApplicationTheme Resolve(AppThemeMode mode) => mode switch
     {
-        SystemThemeWatcher.UnWatch(window);
-        if (Current == AppThemeMode.System)
-        {
-            SystemThemeWatcher.Watch(window, Backdrop, true);
-        }
+        AppThemeMode.Light => ApplicationTheme.Light,
+        AppThemeMode.Dark => ApplicationTheme.Dark,
+        _ => IsSystemDark() ? ApplicationTheme.Dark : ApplicationTheme.Light,
+    };
+
+    /// <summary>강조색의 실제 색 (시스템이면 현재 Windows 강조색)</summary>
+    public static Color ColorOf(AppAccent accent)
+        => accent == AppAccent.System
+            ? ApplicationAccentColorManager.GetColorizationColor()
+            : Accents.First(a => a.Accent == accent).Color;
+
+    private static void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category != UserPreferenceCategory.General) return;
+        if (CurrentMode != AppThemeMode.System && CurrentAccent != AppAccent.System) return;
+
+        Application.Current?.Dispatcher.BeginInvoke(() => Apply(CurrentMode, CurrentAccent));
     }
 
-    private static bool IsSystemDark()
+    public static bool IsSystemDark()
     {
         using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
         return key?.GetValue("AppsUseLightTheme") is int v && v == 0;

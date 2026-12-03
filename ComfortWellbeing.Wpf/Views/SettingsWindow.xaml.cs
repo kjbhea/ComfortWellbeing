@@ -1,39 +1,28 @@
 using System.Windows;
 using ComfortWellbeing.Desktop.Services;
+using ComfortWellbeing.Desktop.ViewModels;
 using Wpf.Ui.Controls;
 
 namespace ComfortWellbeing.Desktop.Views;
 
-/// <summary>환경설정: 테마 선택/적용</summary>
+/// <summary>환경설정: 테마(밝기 모드 + 테마 색상) 미리보기/적용</summary>
 public partial class SettingsWindow : FluentWindow
 {
+    private readonly SettingsViewModel _vm = new();
+
     public SettingsWindow()
     {
         InitializeComponent();
-
-        switch (ThemeService.Current)
-        {
-            case AppThemeMode.Light: RdoLight.IsChecked = true; break;
-            case AppThemeMode.Dark: RdoDark.IsChecked = true; break;
-            default: RdoSystem.IsChecked = true; break;
-        }
-
-        Loaded += (_, _) => ThemeService.Watch(this);
+        DataContext = _vm;
     }
-
-    private AppThemeMode Selected =>
-        RdoLight.IsChecked == true ? AppThemeMode.Light :
-        RdoDark.IsChecked == true ? AppThemeMode.Dark :
-        AppThemeMode.System;
 
     private async void Apply_Click(object sender, RoutedEventArgs e)
     {
-        var mode = Selected;
-        ThemeService.Apply(mode);
+        ThemeService.Apply(_vm.SelectedMode, _vm.SelectedAccent);
 
         try
         {
-            ThemeService.Save(mode);
+            ThemeService.Save(_vm.SelectedMode, _vm.SelectedAccent);
         }
         catch (Exception ex)
         {

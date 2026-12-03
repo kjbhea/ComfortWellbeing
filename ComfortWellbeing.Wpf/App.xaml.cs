@@ -24,7 +24,8 @@ public partial class App : Application
         DispatcherUnhandledException += OnUnhandledException;
 
         // 저장된 테마 적용 (환경설정에서 변경 가능)
-        ThemeService.Apply(ThemeService.Load());
+        var (mode, accent) = ThemeService.Load();
+        ThemeService.Apply(mode, accent);
 
         base.OnStartup(e);
     }

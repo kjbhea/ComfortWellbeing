@@ -243,7 +243,7 @@
                                       ItemsSource="{Binding Receipts}"
                                       SelectedItem="{Binding SelectedReceipt}">
                                 <DataGrid.RowStyle>
-                                    <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                                    <Style TargetType="DataGridRow" BasedOn="{StaticResource DefaultDataGridRowStyle}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsCanceled}" Value="True">
                                                 <Setter Property="Foreground" Value="#D13438" />
