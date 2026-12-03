@@ -99,9 +99,9 @@
                                                         ElementStyle="{StaticResource CenterCell}" />
                                     <DataGridTextColumn Header="처방명" Width="*" Binding="{Binding HerbNm}" />
                                     <DataGridTextColumn Header="단가" Width="80" Binding="{Binding BasAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="재고" Width="60" Binding="{Binding StockCnt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                 </DataGrid.Columns>
                             </DataGrid>
                         </DockPanel>
@@ -134,9 +134,9 @@
                                     <DataGridTextColumn Header="처방명" Width="*" IsReadOnly="True" Binding="{Binding HerbNm}" />
                                     <DataGridTextColumn Header="수량" Width="80"
                                                         Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="재고" Width="60" IsReadOnly="True" Binding="{Binding StockCnt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTemplateColumn Header="무료" Width="60">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -146,9 +146,9 @@
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
                                     <DataGridTextColumn Header="단가" Width="100" IsReadOnly="True" Binding="{Binding BasAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="계산금액" Width="110" IsReadOnly="True" Binding="{Binding CalcAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                 </DataGrid.Columns>
                             </DataGrid>
                         </DockPanel>
@@ -256,15 +256,15 @@
                                     <DataGridTextColumn Header="처방일자" Width="110" Binding="{Binding OrdDate, Converter={StaticResource Ymd}}"
                                                         ElementStyle="{StaticResource CenterCell}" />
                                     <DataGridTextColumn Header="계산총액" Width="*" Binding="{Binding CalcAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="감액금액" Width="*" Binding="{Binding MinusAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="카드" Width="*" Binding="{Binding CardAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="현금" Width="*" Binding="{Binding CashAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="계좌이체" Width="*" Binding="{Binding OnLineAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                 </DataGrid.Columns>
                             </DataGrid>
                         </DockPanel>
@@ -282,14 +282,61 @@
                                                         ElementStyle="{StaticResource CenterCell}" />
                                     <DataGridTextColumn Header="처방명" Width="2*" Binding="{Binding HerbNm}" />
                                     <DataGridTextColumn Header="수량" Width="80" Binding="{Binding Qty, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridCheckBoxColumn Header="무료" Width="60" Binding="{Binding IsFree, Mode=OneWay}" />
                                     <DataGridTextColumn Header="단가" Width="*" Binding="{Binding BasAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="계산금액" Width="*" Binding="{Binding CalcAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" />
+                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
                                 </DataGrid.Columns>
                             </DataGrid>
+                        </DockPanel>
+                    </ui:Card>
+                </Grid>
+            </TabItem>
+
+            <!-- ===================== 구매내역 (처방일자별 수량 피벗) ===================== -->
+            <TabItem Header="구매내역">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                        <ui:Button Content="조회" Icon="{ui:SymbolIcon Search24}" Command="{Binding LoadReceiptsCommand}" />
+                    </StackPanel>
+
+                    <ui:Card Grid.Row="1" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top">
+                                <TextBlock Text="처방일자별 구매수량" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="수납취소분은 상계하여 표시" HorizontalAlignment="Right"
+                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            </Grid>
+                            <Grid>
+                                <DataGrid Style="{StaticResource ListGrid}"
+                                          AutoGenerateColumns="True"
+                                          GridLinesVisibility="All"
+                                          FrozenColumnCount="2"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          ItemsSource="{Binding PurchaseTable}"
+                                          AutoGeneratingColumn="PurchaseGrid_AutoGeneratingColumn" />
+                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Text="환자를 조회하면 구매내역이 표시됩니다."
+                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding PurchaseTable}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
                         </DockPanel>
                     </ui:Card>
                 </Grid>

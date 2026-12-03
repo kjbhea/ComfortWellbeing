@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Data;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ComfortWellbeing.Desktop.Data;
@@ -109,6 +111,8 @@ public partial class HerbMainViewModel : ViewModelBase
         {
             Receipts.Add(r);
         }
+
+        PurchaseTable = BuildPurchaseTable(await _receiptRepo.FindPurchaseSummaryAsync(Patient.PtNo));
     }
 
     private void ClearReceipts()
@@ -116,6 +120,46 @@ public partial class HerbMainViewModel : ViewModelBase
         SelectedReceipt = null;
         Receipts.Clear();
         ReceiptOrders.Clear();
+        PurchaseTable = null;
+    }
+
+    #endregion
+
+    #region 구매내역 탭
+
+    /// <summary>구매내역 피벗: 행 = 처방코드/처방명, 열 = 처방일자, 값 = 수량</summary>
+    [ObservableProperty] private DataView? _purchaseTable;
+
+    /// <summary>날짜 열 이름 접두어 (열 이름: D + yyyyMMdd, 표시 헤더: yyyy-MM-dd)</summary>
+    public const string DateColumnPrefix = "D";
+
+    private static DataView BuildPurchaseTable(IReadOnlyList<PurchaseQty> rows)
+    {
+        var table = new DataTable();
+        table.Columns.Add(nameof(PurchaseQty.HerbCd), typeof(string)).Caption = "처방코드";
+        table.Columns.Add(nameof(PurchaseQty.HerbNm), typeof(string)).Caption = "처방명";
+
+        foreach (var date in rows.Select(r => r.OrdDate).Distinct().OrderBy(d => d, StringComparer.Ordinal))
+        {
+            var caption = DateTime.TryParseExact(date, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
+                ? d.ToString("yyyy-MM-dd")
+                : date;
+            table.Columns.Add(DateColumnPrefix + date, typeof(long)).Caption = caption;
+        }
+
+        foreach (var herb in rows.GroupBy(r => r.HerbCd).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var row = table.NewRow();
+            row[nameof(PurchaseQty.HerbCd)] = herb.Key;
+            row[nameof(PurchaseQty.HerbNm)] = herb.First().HerbNm;
+            foreach (var p in herb)
+            {
+                row[DateColumnPrefix + p.OrdDate] = p.Qty; // 구매가 없는 날짜는 빈칸(DBNull)
+            }
+            table.Rows.Add(row);
+        }
+
+        return table.DefaultView;
     }
 
     [RelayCommand]

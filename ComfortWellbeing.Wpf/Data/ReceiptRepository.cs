@@ -68,6 +68,31 @@ public class ReceiptRepository
         }, ("@RcpNo", rcpNo));
     }
 
+    /// <summary>
+    /// 환자의 처방일자별·영양제별 구매수량 합계 (구매내역 탭).
+    /// 수납취소분은 음수 수량으로 저장되므로 합산하면 상계되고, 합계가 0 인 건은 제외한다.
+    /// </summary>
+    public Task<List<PurchaseQty>> FindPurchaseSummaryAsync(string ptNo)
+    {
+        const string sql = """
+            SELECT a.HerbCd, MAX(b.HerbNm) AS HerbNm, a.OrdDate, SUM(a.Qty) AS Qty
+              FROM pam.wb_aaord a
+              LEFT JOIN pam.wb_bherbcd b
+                ON a.HerbCd = b.HerbCd
+               AND a.OrdDate BETWEEN b.AplFrDate AND b.AplToDate
+             WHERE a.PtNo = @PtNo
+             GROUP BY a.HerbCd, a.OrdDate
+            HAVING SUM(a.Qty) <> 0
+             ORDER BY a.HerbCd, a.OrdDate
+            """;
+
+        return Db.QueryAsync(sql, r => new PurchaseQty(
+            r.Str("HerbCd"),
+            r.Str("HerbNm"),
+            r.Str("OrdDate"),
+            r.Long("Qty")), ("@PtNo", ptNo));
+    }
+
     /// <summary>수납: 영수(AARCP) 1건 + 처방(AAORD) n건을 한 트랜잭션으로 저장</summary>
     public async Task<long> PayAsync(PaymentRequest req)
     {

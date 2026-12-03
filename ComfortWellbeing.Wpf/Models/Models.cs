@@ -56,6 +56,9 @@ public partial class OrderItem : ObservableObject
     private void Recalculate() => CalcAmt = IsFree ? 0 : BasAmt * Qty;
 }
 
+/// <summary>처방일자·영양제별 구매수량 합계</summary>
+public record PurchaseQty(string HerbCd, string HerbNm, string OrdDate, long Qty);
+
 /// <summary>약속처방 (영양제 코드의 최신 적용분)</summary>
 public class SetCode
 {
