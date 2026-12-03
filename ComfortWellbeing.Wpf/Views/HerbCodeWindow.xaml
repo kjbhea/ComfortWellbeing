@@ -5,6 +5,7 @@
                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:vm="clr-namespace:ComfortWellbeing.Desktop.ViewModels"
+                 xmlns:views="clr-namespace:ComfortWellbeing.Desktop.Views"
                  mc:Ignorable="d"
                  d:DataContext="{d:DesignInstance vm:HerbCodeViewModel}"
                  Title="코드관리"
@@ -150,7 +151,7 @@
                         <ui:TextBox x:Name="IngredientBox" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="4"
                                     MinHeight="160" TextWrapping="Wrap" AcceptsReturn="True"
                                     VerticalContentAlignment="Top" VerticalAlignment="Stretch"
-                                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                    views:TextBoxScroll.VerticalScrollBar="Auto"
                                     Text="{Binding Current.Ingredient, UpdateSourceTrigger=PropertyChanged}" />
                     </Grid>
                 </DockPanel>

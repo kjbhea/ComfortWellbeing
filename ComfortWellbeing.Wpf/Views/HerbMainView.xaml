@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:vm="clr-namespace:ComfortWellbeing.Desktop.ViewModels"
+             xmlns:views="clr-namespace:ComfortWellbeing.Desktop.Views"
              mc:Ignorable="d"
              d:DesignWidth="1400" d:DesignHeight="800"
              d:DataContext="{d:DesignInstance vm:HerbMainViewModel}">
@@ -35,6 +36,10 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
                 <ui:TextBlock Grid.Column="0" Text="환자번호" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <ui:TextBox Grid.Column="1" x:Name="PtNoBox"
@@ -61,6 +66,36 @@
                     </Grid.ColumnDefinitions>
                     <ui:TextBox Grid.Column="0" IsReadOnly="True" Text="{Binding Patient.Addr, Mode=OneWay}" />
                     <ui:TextBox Grid.Column="2" IsReadOnly="True" Text="{Binding Patient.AddrDtl, Mode=OneWay}" />
+                </Grid>
+
+                <!-- 환자메모 (wb_patmemo): 환자 조회 후 입력/수정, Ctrl+S 또는 저장 버튼으로 저장 -->
+                <ui:TextBlock Grid.Row="1" Grid.Column="0" Text="메모" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                              VerticalAlignment="Top" Margin="0,16,8,0" />
+                <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="10" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:TextBox x:Name="MemoBox" Grid.Column="0"
+                                Height="76" MaxLength="4000"
+                                TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top"
+                                views:TextBoxScroll.VerticalScrollBar="Visible"
+                                ClearButtonEnabled="False"
+                                PlaceholderText="{Binding MemoPlaceholder}"
+                                IsEnabled="{Binding HasPatient}"
+                                Text="{Binding MemoText, UpdateSourceTrigger=PropertyChanged}">
+                        <ui:TextBox.InputBindings>
+                            <KeyBinding Modifiers="Control" Key="S" Command="{Binding SaveMemoCommand}" />
+                        </ui:TextBox.InputBindings>
+                    </ui:TextBox>
+                    <StackPanel Grid.Column="1" Width="150" Margin="8,0,0,0" VerticalAlignment="Top">
+                        <ui:Button x:Name="BtnSaveMemo" Content="메모 저장" Icon="{ui:SymbolIcon Save24}"
+                                   HorizontalAlignment="Stretch" MinWidth="120"
+                                   Command="{Binding SaveMemoCommand}" />
+                        <ui:TextBlock Margin="0,6,0,0" FontSize="12" HorizontalAlignment="Center"
+                                      Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                      Text="{Binding MemoStampText}" />
+                    </StackPanel>
                 </Grid>
             </Grid>
         </ui:Card>

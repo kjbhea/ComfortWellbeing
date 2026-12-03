@@ -24,6 +24,7 @@ public partial class HerbMainViewModel : ViewModelBase
     private readonly PatientRepository _patientRepo = new();
     private readonly ReceiptRepository _receiptRepo = new();
     private readonly HerbCodeRepository _herbRepo = new();
+    private readonly PatientMemoRepository _memoRepo = new();
 
     public HerbMainViewModel()
     {
@@ -38,6 +39,9 @@ public partial class HerbMainViewModel : ViewModelBase
     [ObservableProperty] private string _ptNoInput = string.Empty;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPatient))]
+    [NotifyPropertyChangedFor(nameof(IsMemoDirty))]
+    [NotifyPropertyChangedFor(nameof(MemoPlaceholder))]
+    [NotifyCanExecuteChangedFor(nameof(SaveMemoCommand))]
     private Patient _patient = new();
 
     public bool HasPatient => !string.IsNullOrEmpty(Patient.PtNo);
@@ -46,12 +50,14 @@ public partial class HerbMainViewModel : ViewModelBase
     private async Task SearchPatientAsync()
     {
         if (string.IsNullOrWhiteSpace(PtNoInput)) return;
+        if (!await ConfirmUnsavedMemoAsync()) return;
 
         await RunAsync(async () =>
         {
             var found = await _patientRepo.FindAsync(PtNoInput);
             ClearReceipts();
             ResetOrder();
+            ClearMemo();
 
             if (found is null)
             {
@@ -62,18 +68,88 @@ public partial class HerbMainViewModel : ViewModelBase
 
             Patient = found;
             PtNoInput = found.PtNo;
+            SetMemo(await _memoRepo.FindAsync(found.PtNo));
             await LoadReceiptsCoreAsync();
         });
     }
 
     [RelayCommand]
-    private void ClearAll()
+    private async Task ClearAllAsync()
     {
+        if (!await ConfirmUnsavedMemoAsync()) return;
+
         Patient = new Patient();
         PtNoInput = string.Empty;
+        ClearMemo();
         ClearReceipts();
         ResetOrder();
         FocusPatientRequested?.Invoke();
+    }
+
+    #endregion
+
+    #region 환자메모
+
+    /// <summary>DB 에 저장된(마지막으로 불러오거나 저장한) 메모</summary>
+    private string _savedMemo = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMemoDirty))]
+    [NotifyCanExecuteChangedFor(nameof(SaveMemoCommand))]
+    private string _memoText = string.Empty;
+
+    /// <summary>"최초 등록 / 최종 수정" 안내 문구</summary>
+    [ObservableProperty] private string _memoStampText = string.Empty;
+
+    public string MemoPlaceholder => HasPatient
+        ? "환자 메모를 입력하세요. (Ctrl+S 저장)"
+        : "환자를 조회하면 메모를 입력할 수 있습니다.";
+
+    /// <summary>환자 메모가 저장되지 않은 채 바뀌었는지</summary>
+    public bool IsMemoDirty => HasPatient && MemoText != _savedMemo;
+
+    [RelayCommand(CanExecute = nameof(IsMemoDirty))]
+    private Task SaveMemoAsync() => SaveMemoCoreAsync();
+
+    private Task<bool> SaveMemoCoreAsync()
+    {
+        var ptNo = Patient.PtNo;
+        var memo = MemoText;
+        return RunAsync(async () =>
+        {
+            await _memoRepo.SaveAsync(ptNo, memo);
+            SetMemo(await _memoRepo.FindAsync(ptNo));
+        });
+    }
+
+    private void SetMemo(PatientMemo? memo)
+    {
+        _savedMemo = memo?.Memo ?? string.Empty;
+        MemoText = _savedMemo;
+        MemoStampText = memo is null ? string.Empty
+            : !string.IsNullOrEmpty(memo.ModifyDate) ? $"최종 수정 {FormatStamp(memo.ModifyDate, memo.ModifyTime)}"
+            : $"최초 등록 {FormatStamp(memo.RegDate, memo.RegTime)}";
+        OnPropertyChanged(nameof(IsMemoDirty));
+        SaveMemoCommand.NotifyCanExecuteChanged();
+    }
+
+    private void ClearMemo() => SetMemo(null);
+
+    private static string FormatStamp(string ymd, string hms)
+        => DateTime.TryParseExact(ymd + hms, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt)
+            ? dt.ToString("yyyy-MM-dd HH:mm")
+            : ymd;
+
+    /// <summary>저장하지 않은 메모가 있으면 저장 여부를 묻는다. 계속 진행해도 되면 true.</summary>
+    private async Task<bool> ConfirmUnsavedMemoAsync()
+    {
+        if (!IsMemoDirty) return true;
+
+        if (!await Dialog.ConfirmAsync($"[{Patient.PtNo}] {Patient.PtKorNm} 환자의 메모가 저장되지 않았습니다.\n저장하시겠습니까?"))
+        {
+            return true; // 저장하지 않고 진행
+        }
+        return await SaveMemoCoreAsync(); // 저장 실패 시 현재 환자에 머문다
     }
 
     #endregion
