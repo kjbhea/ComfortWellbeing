@@ -46,6 +46,9 @@
                 <Setter Property="SelectionMode" Value="Single" />
                 <Setter Property="HeadersVisibility" Value="Column" />
                 <Setter Property="GridLinesVisibility" Value="Horizontal" />
+                <!-- 선택 시 WPF-UI 행 스타일의 선택 표시줄 만큼 행이 넓어져 가로 스크롤이 생기는 것을 방지.
+                     열은 * 너비로 화면에 맞추므로 가로 스크롤이 필요 없다. -->
+                <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
             </Style>
 
             <Style x:Key="RightCell" TargetType="TextBlock">

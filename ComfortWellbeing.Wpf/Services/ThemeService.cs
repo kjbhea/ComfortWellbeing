@@ -45,7 +45,8 @@ public static class ThemeService
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "ComfortWellbeing", "settings.json");
 
-    private sealed record UserSettings(AppThemeMode Theme, AppAccent Accent = AppAccent.System);
+    // 파일에 항목이 빠져 있으면 기본값(다크 + 블루) 사용
+    private sealed record UserSettings(AppThemeMode Theme = DefaultMode, AppAccent Accent = DefaultAccent);
 
     /// <summary>선택 가능한 강조색 목록</summary>
     public static IReadOnlyList<AccentOption> Accents { get; } = new[]
@@ -60,12 +61,18 @@ public static class ThemeService
         new AccentOption(AppAccent.Red, "레드", Color.FromRgb(0xC4, 0x2B, 0x1C)),
     };
 
-    public static AppThemeMode CurrentMode { get; private set; } = AppThemeMode.System;
-    public static AppAccent CurrentAccent { get; private set; } = AppAccent.System;
+    public static AppThemeMode CurrentMode { get; private set; } = DefaultMode;
+    public static AppAccent CurrentAccent { get; private set; } = DefaultAccent;
 
     private static bool _listening;
 
-    /// <summary>저장된 설정을 불러온다. 없거나 읽을 수 없으면 시스템 설정.</summary>
+    /// <summary>설정값이 없을 때의 기본 테마</summary>
+    public const AppThemeMode DefaultMode = AppThemeMode.Dark;
+
+    /// <summary>설정값이 없을 때의 기본 강조색</summary>
+    public const AppAccent DefaultAccent = AppAccent.Blue;
+
+    /// <summary>저장된 설정을 불러온다. 없거나 읽을 수 없으면 기본값(다크 + 블루).</summary>
     public static (AppThemeMode Mode, AppAccent Accent) Load()
     {
         try
@@ -75,8 +82,8 @@ public static class ThemeService
                 var s = JsonSerializer.Deserialize<UserSettings>(File.ReadAllText(SettingsPath));
                 if (s is not null)
                 {
-                    return (Enum.IsDefined(s.Theme) ? s.Theme : AppThemeMode.System,
-                            Enum.IsDefined(s.Accent) ? s.Accent : AppAccent.System);
+                    return (Enum.IsDefined(s.Theme) ? s.Theme : DefaultMode,
+                            Enum.IsDefined(s.Accent) ? s.Accent : DefaultAccent);
                 }
             }
         }
@@ -84,7 +91,7 @@ public static class ThemeService
         {
             // 설정 파일이 깨졌으면 기본값 사용
         }
-        return (AppThemeMode.System, AppAccent.System);
+        return (DefaultMode, DefaultAccent);
     }
 
     public static void Save(AppThemeMode mode, AppAccent accent)
