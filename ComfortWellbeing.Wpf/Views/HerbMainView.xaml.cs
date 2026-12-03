@@ -69,6 +69,16 @@ public partial class HerbMainView : UserControl
         };
     }
 
+    /// <summary>주소출력: 기존 RptAddr 와 같은 모양의 문서를 미리보기로 띄운다.</summary>
+    private void PrintAddress_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_vm.HasPatient) return;
+
+        var document = Services.AddressLabelDocument.Create(_vm.Patient);
+        var window = new PrintPreviewWindow(document, "주소출력") { Owner = Window.GetWindow(this) };
+        window.ShowDialog();
+    }
+
     private static string? HerbCdOf(object? item) => item switch
     {
         SetCode s => s.HerbCd,

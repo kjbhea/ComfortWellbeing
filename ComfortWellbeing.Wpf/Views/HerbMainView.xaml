@@ -63,9 +63,15 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="8" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <ui:TextBox Grid.Column="0" IsReadOnly="True" Text="{Binding Patient.Addr, Mode=OneWay}" />
                     <ui:TextBox Grid.Column="2" IsReadOnly="True" Text="{Binding Patient.AddrDtl, Mode=OneWay}" />
+                    <!-- 주소출력 (기존 BtnPrintAddr / RptAddr) -->
+                    <ui:Button x:Name="BtnPrintAddr" Grid.Column="3" Margin="8,0,0,0" Width="150"
+                               Content="주소출력" Icon="{ui:SymbolIcon Print24}"
+                               IsEnabled="{Binding HasPatient}"
+                               Click="PrintAddress_Click" />
                 </Grid>
 
                 <!-- 환자메모 (wb_patmemo): 환자 조회 후 입력/수정, Ctrl+S 또는 저장 버튼으로 저장 -->
