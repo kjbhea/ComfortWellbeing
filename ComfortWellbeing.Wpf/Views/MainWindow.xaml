@@ -22,7 +22,6 @@
 
         <!-- 상단 메뉴 (기존 MenuStrip: 메인업무 / 코드관리) -->
         <Grid Grid.Row="1" Margin="16,4,16,8">
-            <TextBlock Text="메인업무" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button Content="코드관리"
                            Icon="{ui:SymbolIcon Settings24}"
