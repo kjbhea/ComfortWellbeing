@@ -18,7 +18,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="ComfortWellbeing · 영양제 처방/수납" />
+        <ui:TitleBar Grid.Row="0" Title="척편한웰빙" />
 
         <!-- 상단 메뉴 (기존 MenuStrip: 메인업무 / 코드관리) -->
         <Grid Grid.Row="1" Margin="16,4,16,8">

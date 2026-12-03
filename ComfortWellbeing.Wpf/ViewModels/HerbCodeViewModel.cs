@@ -13,6 +13,7 @@ public partial class HerbCodeViewModel : ViewModelBase
 {
     private readonly HerbCodeRepository _repo = new();
     private bool _suppressAplDateLoad;
+    private string? _lookupHerbCd;
 
     public ObservableCollection<SetCode> Codes { get; } = new();
     public ObservableCollection<string> AplDates { get; } = new();
@@ -20,6 +21,9 @@ public partial class HerbCodeViewModel : ViewModelBase
     [ObservableProperty] private SetCode? _selectedCode;
     [ObservableProperty] private string? _selectedAplDate;
     [ObservableProperty] private HerbCode _current = HerbCode.New();
+
+    /// <summary>코드조회 모드: 목록·편집 없이 한 코드의 내용만 보여준다.</summary>
+    public bool IsLookup => _lookupHerbCd is not null;
 
     /// <summary>신규 후 코드 입력란으로 포커스</summary>
     public event Action? FocusCodeRequested;
@@ -46,13 +50,30 @@ public partial class HerbCodeViewModel : ViewModelBase
         FocusCodeRequested?.Invoke();
     }
 
+    /// <summary>코드조회 모드로 해당 코드의 적용일자 목록과 최신 내용을 불러온다.</summary>
+    public Task LoadLookupAsync(string herbCd)
+    {
+        _lookupHerbCd = herbCd;
+        OnPropertyChanged(nameof(IsLookup));
+        return LoadAplDatesAsync(herbCd);
+    }
+
     async partial void OnSelectedCodeChanged(SetCode? value)
     {
         if (value is null) return;
+        await LoadAplDatesAsync(value.HerbCd);
+    }
 
+    private async Task LoadAplDatesAsync(string herbCd)
+    {
         await RunAsync(async () =>
         {
-            var dates = await _repo.FindAplDatesAsync(value.HerbCd);
+            var dates = await _repo.FindAplDatesAsync(herbCd);
+            if (dates.Count == 0 && IsLookup)
+            {
+                await Dialog.InfoAsync($"[{herbCd}] 코드 정보가 없습니다.");
+                return;
+            }
 
             _suppressAplDateLoad = true;
             AplDates.Clear();
@@ -67,9 +88,9 @@ public partial class HerbCodeViewModel : ViewModelBase
 
     async partial void OnSelectedAplDateChanged(string? value)
     {
-        if (_suppressAplDateLoad || value is null || SelectedCode is null) return;
+        var herbCd = _lookupHerbCd ?? SelectedCode?.HerbCd;
+        if (_suppressAplDateLoad || value is null || herbCd is null) return;
 
-        var herbCd = SelectedCode.HerbCd;
         await RunAsync(async () =>
         {
             Current = await _repo.FindAsync(herbCd, value) ?? HerbCode.New();

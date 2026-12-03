@@ -21,12 +21,12 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="코드관리" ShowMinimize="False" />
+        <ui:TitleBar x:Name="TitleBarControl" Grid.Row="0" Title="코드관리" ShowMinimize="False" />
 
         <!-- 툴바 -->
         <Grid Grid.Row="1" Margin="16,4,16,8">
-            <ui:TextBlock Text="영양제 코드관리" FontTypography="Subtitle" VerticalAlignment="Center" />
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <ui:TextBlock x:Name="HeaderText" Text="영양제 코드관리" FontTypography="Subtitle" VerticalAlignment="Center" />
+            <StackPanel x:Name="EditButtons" Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button Content="조회" Icon="{ui:SymbolIcon Search24}" Margin="0,0,8,0" Command="{Binding SearchCommand}" />
                 <ui:Button Content="신규" Icon="{ui:SymbolIcon Add24}" Margin="0,0,8,0" Command="{Binding NewCommand}" />
                 <ui:Button Content="저장" Icon="{ui:SymbolIcon Save24}" Margin="0,0,8,0" Appearance="Primary" Command="{Binding SaveCommand}" />
@@ -36,13 +36,13 @@
 
         <Grid Grid.Row="2" Margin="16,0,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="460" />
-                <ColumnDefinition Width="12" />
+                <ColumnDefinition x:Name="ListColumn" Width="460" />
+                <ColumnDefinition x:Name="GapColumn" Width="12" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!-- 영양제 목록 -->
-            <ui:Card Grid.Column="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <ui:Card x:Name="ListCard" Grid.Column="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <DockPanel>
                     <ui:TextBlock DockPanel.Dock="Top" Text="영양제 목록" FontTypography="BodyStrong" Margin="0,0,0,8" />
                     <ui:DataGrid Style="{StaticResource ListGrid}"
@@ -59,14 +59,22 @@
             </ui:Card>
 
             <!-- 영양제 코드 상세 -->
-            <ui:Card Grid.Column="2" VerticalAlignment="Stretch" VerticalContentAlignment="Top">
-                <StackPanel>
-                    <ui:TextBlock Text="영양제 코드" FontTypography="BodyStrong" Margin="0,0,0,8" />
+            <ui:Card x:Name="DetailCard" Grid.Column="2" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <DockPanel>
+                    <ui:TextBlock DockPanel.Dock="Top" Text="영양제 코드" FontTypography="BodyStrong" Margin="0,0,0,8" />
 
                     <Grid>
                         <Grid.Resources>
                             <Style TargetType="ui:TextBox" BasedOn="{StaticResource {x:Type ui:TextBox}}">
                                 <Setter Property="Margin" Value="0,0,0,12" />
+                                <!-- 코드조회 모드에서는 읽기 전용 -->
+                                <Setter Property="IsReadOnly" Value="{Binding IsLookup}" />
+                            </Style>
+                            <Style TargetType="ui:NumberBox" BasedOn="{StaticResource {x:Type ui:NumberBox}}">
+                                <Setter Property="IsReadOnly" Value="{Binding IsLookup}" />
+                            </Style>
+                            <Style TargetType="ui:CalendarDatePicker" BasedOn="{StaticResource DateField}">
+                                <Setter Property="IsEnabled" Value="{Binding IsLookup, Converter={StaticResource InverseBool}}" />
                             </Style>
                         </Grid.Resources>
                         <Grid.ColumnDefinitions>
@@ -82,7 +90,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
 
                         <!-- 코드 / 적용일자 -->
@@ -102,11 +110,11 @@
 
                         <!-- 시작일자 / 종료일자 -->
                         <ui:TextBlock Grid.Row="1" Grid.Column="0" Text="시작일자" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
-                        <ui:CalendarDatePicker Grid.Row="1" Grid.Column="1" Margin="0,0,0,12" HorizontalAlignment="Stretch" Style="{StaticResource DateField}"
+                        <ui:CalendarDatePicker Grid.Row="1" Grid.Column="1" Margin="0,0,0,12" HorizontalAlignment="Stretch"
                                                  Icon="{ui:SymbolIcon CalendarLtr24}"
                                                  Date="{Binding Current.AplFrDate, Converter={StaticResource Ymd}, Mode=TwoWay}" />
                         <ui:TextBlock Grid.Row="1" Grid.Column="3" Text="종료일자" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
-                        <ui:CalendarDatePicker Grid.Row="1" Grid.Column="4" Margin="0,0,0,12" HorizontalAlignment="Stretch" Style="{StaticResource DateField}"
+                        <ui:CalendarDatePicker Grid.Row="1" Grid.Column="4" Margin="0,0,0,12" HorizontalAlignment="Stretch"
                                                  Icon="{ui:SymbolIcon CalendarLtr24}"
                                                  Date="{Binding Current.AplToDate, Converter={StaticResource Ymd}, Mode=TwoWay}" />
 
@@ -139,12 +147,13 @@
                         <!-- 성분 -->
                         <ui:TextBlock Grid.Row="5" Grid.Column="0" Text="성분" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                    VerticalAlignment="Top" Margin="0,8,8,0" />
-                        <ui:TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="4"
+                        <ui:TextBox x:Name="IngredientBox" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="4"
                                     MinHeight="160" TextWrapping="Wrap" AcceptsReturn="True"
-                                    VerticalContentAlignment="Top"
+                                    VerticalContentAlignment="Top" VerticalAlignment="Stretch"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto"
                                     Text="{Binding Current.Ingredient, UpdateSourceTrigger=PropertyChanged}" />
                     </Grid>
-                </StackPanel>
+                </DockPanel>
             </ui:Card>
 
             <ui:ProgressRing Grid.ColumnSpan="3" IsIndeterminate="True"

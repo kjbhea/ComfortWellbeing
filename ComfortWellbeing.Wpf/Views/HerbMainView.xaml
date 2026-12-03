@@ -295,20 +295,45 @@
                     <ui:Card Grid.Row="3" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                         <DockPanel>
                             <ui:TextBlock DockPanel.Dock="Top" Text="구매내역" FontTypography="BodyStrong" Margin="0,0,0,8" />
-                            <ui:DataGrid Style="{StaticResource ListGrid}" ItemsSource="{Binding ReceiptOrders}">
+                            <ui:DataGrid x:Name="ReceiptOrderGrid" Style="{StaticResource ListGrid}" ItemsSource="{Binding ReceiptOrders}">
+                                <ui:DataGrid.Resources>
+                                    <!-- 선택한 영수가 취소분이면 구매내역도 빨간색 -->
+                                    <Style x:Key="OrdText" TargetType="TextBlock" BasedOn="{StaticResource DefaultDataGridTextElementStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding DataContext.SelectedReceipt.IsCanceled, RelativeSource={RelativeSource AncestorType=ui:DataGrid}}" Value="True">
+                                                <Setter Property="Foreground" Value="#D13438" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                    <Style x:Key="OrdCenter" TargetType="TextBlock" BasedOn="{StaticResource CenterCell}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding DataContext.SelectedReceipt.IsCanceled, RelativeSource={RelativeSource AncestorType=ui:DataGrid}}" Value="True">
+                                                <Setter Property="Foreground" Value="#D13438" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                    <Style x:Key="OrdRight" TargetType="TextBlock" BasedOn="{StaticResource RightCell}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding DataContext.SelectedReceipt.IsCanceled, RelativeSource={RelativeSource AncestorType=ui:DataGrid}}" Value="True">
+                                                <Setter Property="Foreground" Value="#D13438" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:DataGrid.Resources>
                                 <ui:DataGrid.Columns>
                                     <DataGridTextColumn Header="처방일자" Width="110" Binding="{Binding OrdDate, Converter={StaticResource Ymd}}"
-                                                        ElementStyle="{StaticResource CenterCell}" />
+                                                        ElementStyle="{StaticResource OrdCenter}" />
                                     <DataGridTextColumn Header="처방코드" Width="110" Binding="{Binding HerbCd}"
-                                                        ElementStyle="{StaticResource CenterCell}" />
-                                    <DataGridTextColumn Header="처방명" Width="2*" Binding="{Binding HerbNm}" />
+                                                        ElementStyle="{StaticResource OrdCenter}" />
+                                    <DataGridTextColumn Header="처방명" Width="2*" Binding="{Binding HerbNm}"
+                                                    ElementStyle="{StaticResource OrdText}" />
                                     <DataGridTextColumn Header="수량" Width="80" Binding="{Binding Qty, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
+                                                        ElementStyle="{StaticResource OrdRight}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridCheckBoxColumn Header="무료" Width="60" Binding="{Binding IsFree, Mode=OneWay}" />
                                     <DataGridTextColumn Header="단가" Width="*" Binding="{Binding BasAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
+                                                        ElementStyle="{StaticResource OrdRight}" HeaderStyle="{StaticResource RightHeader}" />
                                     <DataGridTextColumn Header="계산금액" Width="*" Binding="{Binding CalcAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
+                                                        ElementStyle="{StaticResource OrdRight}" HeaderStyle="{StaticResource RightHeader}" />
                                 </ui:DataGrid.Columns>
                             </ui:DataGrid>
                         </DockPanel>
@@ -336,7 +361,7 @@
                                            Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
                             </Grid>
                             <Grid>
-                                <ui:DataGrid Style="{StaticResource ListGrid}"
+                                <ui:DataGrid x:Name="PurchaseGrid" Style="{StaticResource ListGrid}"
                                           AutoGenerateColumns="True"
                                           GridLinesVisibility="All"
                                           FrozenColumnCount="2"
