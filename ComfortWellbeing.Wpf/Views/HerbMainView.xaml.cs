@@ -21,6 +21,11 @@ public partial class HerbMainView : UserControl
         DataContext = _vm;
 
         _vm.FocusPatientRequested += () => PtNoBox.Focus();
+        _vm.PickPatient = (keyword, results) =>
+        {
+            var window = new PatientSearchWindow(keyword, results) { Owner = Window.GetWindow(this) };
+            return window.ShowDialog() == true ? window.Selected : null;
+        };
         _vm.Orders.CollectionChanged += KeepOrderGridFocus;
         // 편집 중이 아닌 상태의 Delete(행 삭제) 표시: 삭제 후 포커스를 되돌린다
         OrderGrid.PreviewKeyDown += (_, e) =>

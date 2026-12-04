@@ -59,23 +59,71 @@ public partial class HerbMainViewModel : ViewModelBase
 
     public bool HasPatient => !string.IsNullOrEmpty(Patient.PtNo);
 
+    /// <summary>
+    /// 환자 검색 팝업을 띄워 선택 결과를 돌려준다 (View 가 설정). 인자: 검색어, 미리 보여줄 결과(없으면 null).
+    /// </summary>
+    public Func<string, IReadOnlyList<PatientOption>?, PatientOption?>? PickPatient { get; set; }
+
+    /// <summary>
+    /// 환자 조회 (환자번호 칸 Enter / 검색 버튼).
+    ///  - 빈칸: 환자 검색 팝업
+    ///  - 환자번호(숫자): 그 번호의 환자. 없으면 번호·생년월일·전화번호 검색으로 넘어간다
+    ///  - 그 외(이름 등): 검색 결과가 1명이면 바로 조회, 2명 이상이면 팝업에서 선택
+    /// </summary>
     [RelayCommand]
     private async Task SearchPatientAsync()
     {
-        if (string.IsNullOrWhiteSpace(PtNoInput)) return;
+        var input = (PtNoInput ?? string.Empty).Trim();
+        if (input.Length == 0)
+        {
+            var picked = PickPatient?.Invoke(string.Empty, null);
+            if (picked is not null) await LoadPatientAsync(picked.PtNo);
+            return;
+        }
+
+        if (PatientRepository.IsPtNo(input))
+        {
+            Patient? exact = null;
+            if (!await RunAsync(async () => exact = await _patientRepo.FindAsync(input))) return;
+            if (exact is not null)
+            {
+                await LoadPatientAsync(exact.PtNo);
+                return;
+            }
+        }
+
+        List<PatientOption> found = new();
+        if (!await RunAsync(async () => found = await _patientRepo.SearchAsync(input))) return;
+
+        switch (found.Count)
+        {
+            case 0:
+                if (!await ConfirmUnsavedMemoAsync()) return;
+                ClearPatient();
+                await Dialog.InfoAsync($"'{input}' 에 해당하는 환자가 없습니다.");
+                break;
+            case 1:
+                await LoadPatientAsync(found[0].PtNo);
+                break;
+            default:
+                var picked = PickPatient?.Invoke(input, found);
+                if (picked is not null) await LoadPatientAsync(picked.PtNo);
+                break;
+        }
+    }
+
+    /// <summary>환자번호로 환자를 불러온다 (메모·수납기록 포함)</summary>
+    private async Task LoadPatientAsync(string ptNo)
+    {
         if (!await ConfirmUnsavedMemoAsync()) return;
 
         await RunAsync(async () =>
         {
-            var found = await _patientRepo.FindAsync(PtNoInput);
-            ClearReceipts();
-            ResetOrder();
-            ClearMemo();
-
+            var found = await _patientRepo.FindAsync(ptNo);
+            ClearPatient();
             if (found is null)
             {
-                Patient = new Patient();
-                await Dialog.InfoAsync($"환자번호 '{PtNoInput}' 에 해당하는 환자가 없습니다.");
+                await Dialog.InfoAsync($"환자번호 '{ptNo}' 에 해당하는 환자가 없습니다.");
                 return;
             }
 
@@ -84,6 +132,14 @@ public partial class HerbMainViewModel : ViewModelBase
             SetMemo(await _memoRepo.FindAsync(found.PtNo));
             await LoadReceiptsCoreAsync();
         });
+    }
+
+    private void ClearPatient()
+    {
+        ClearReceipts();
+        ResetOrder();
+        ClearMemo();
+        Patient = new Patient();
     }
 
     [RelayCommand]

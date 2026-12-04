@@ -7,6 +7,14 @@ public partial class Patient : ObservableObject
 {
     [ObservableProperty] private string _ptNo = string.Empty;
     [ObservableProperty] private string _ptKorNm = string.Empty;
+
+    /// <summary>생년월일 (yyyyMMdd)</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BirthText))]
+    private string _birthDate = string.Empty;
+
+    public string BirthText => PatientOption.FormatBirth(BirthDate);
+
     [ObservableProperty] private string _tel = string.Empty;
     [ObservableProperty] private string _addr = string.Empty;
     [ObservableProperty] private string _addrDtl = string.Empty;
@@ -245,11 +253,18 @@ public partial class CodeOption : ObservableObject
     public string Display => $"{HerbCd}  {HerbNm}";
 }
 
-/// <summary>수입집계표 환자별 조회의 환자 검색 결과</summary>
+/// <summary>환자 검색 결과 (메인화면 환자 검색 팝업, 수입집계표 환자별 조회)</summary>
 public sealed class PatientOption
 {
     public string PtNo { get; init; } = string.Empty;
     public string PtNm { get; init; } = string.Empty;
     public string Tel { get; init; } = string.Empty;
+    public string BirthDate { get; init; } = string.Empty;
+    public string Addr { get; init; } = string.Empty;
+    public string BirthText => FormatBirth(BirthDate);
+
+    public static string FormatBirth(string ymd)
+        => ymd.Length == 8 && ymd.All(char.IsDigit) ? $"{ymd[..4]}-{ymd.Substring(4, 2)}-{ymd[6..]}" : ymd;
+
     public string Display => $"{PtNo}  {PtNm}";
 }

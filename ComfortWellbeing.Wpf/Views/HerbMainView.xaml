@@ -51,7 +51,7 @@
                         <ColumnDefinition Width="50" />
                     </Grid.ColumnDefinitions>
                     <ui:TextBox Grid.Column="0" x:Name="PtNoBox"
-                                PlaceholderText="환자번호 입력 후 Enter"
+                                PlaceholderText="환자번호 / 이름 입력 후 Enter"
                                 Icon="{ui:SymbolIcon Person24}"
                                 FontSize="16"
                                 Text="{Binding PtNoInput, UpdateSourceTrigger=PropertyChanged}">
@@ -61,7 +61,7 @@
                     </ui:TextBox>
                     <ui:Button Grid.Column="2" x:Name="BtnSearchPatient" Appearance="Primary"
                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Padding="0"
-                               ToolTip="환자 조회"
+                               ToolTip="환자 조회 (빈칸이면 환자 검색)"
                                Icon="{ui:SymbolIcon Search24}"
                                Command="{Binding SearchPatientCommand}" />
                 </Grid>
@@ -74,6 +74,12 @@
                 </Border>
                 <Border DockPanel.Dock="Top" Style="{StaticResource FieldBox}">
                     <StackPanel>
+                        <TextBlock Text="생년월일" Style="{StaticResource FieldLabel}" />
+                        <TextBlock x:Name="BirthText" Text="{Binding Patient.BirthText}" Style="{StaticResource FieldValue}" />
+                    </StackPanel>
+                </Border>
+                <Border DockPanel.Dock="Top" Style="{StaticResource FieldBox}">
+                    <StackPanel>
                         <TextBlock Text="휴대폰번호" Style="{StaticResource FieldLabel}" />
                         <TextBlock Text="{Binding Patient.Tel}" Style="{StaticResource FieldValue}" />
                     </StackPanel>
@@ -81,13 +87,14 @@
                 <Border DockPanel.Dock="Top" Style="{StaticResource FieldBox}">
                     <StackPanel>
                         <TextBlock Text="주소" Style="{StaticResource FieldLabel}" />
-                        <TextBlock Text="{Binding Patient.Addr}" Style="{StaticResource FieldValue}" />
+                        <TextBlock x:Name="AddrText" Text="{Binding Patient.Addr}" Style="{StaticResource FieldValue}" MinHeight="40" />
                     </StackPanel>
                 </Border>
                 <Border DockPanel.Dock="Top" Style="{StaticResource FieldBox}">
                     <StackPanel>
                         <TextBlock Text="상세주소" Style="{StaticResource FieldLabel}" />
-                        <TextBlock Text="{Binding Patient.AddrDtl}" Style="{StaticResource FieldValue}" />
+                        <!-- 주소와 같이 2줄 높이 -->
+                        <TextBlock x:Name="AddrDtlText" Text="{Binding Patient.AddrDtl}" Style="{StaticResource FieldValue}" MinHeight="40" />
                     </StackPanel>
                 </Border>
 
