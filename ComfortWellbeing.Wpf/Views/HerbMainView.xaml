@@ -69,32 +69,32 @@
                 <Border DockPanel.Dock="Top" Style="{StaticResource FieldBox}">
                     <StackPanel>
                         <TextBlock Text="환자이름" Style="{StaticResource FieldLabel}" />
-                        <TextBlock x:Name="PtNameText" Text="{Binding Patient.PtKorNm}" Style="{StaticResource FieldValue}" />
+                        <TextBox x:Name="PtNameText" Text="{Binding Patient.PtKorNm, Mode=OneWay}" Style="{StaticResource FieldValueBox}" />
                     </StackPanel>
                 </Border>
                 <Border DockPanel.Dock="Top" Style="{StaticResource FieldBox}">
                     <StackPanel>
                         <TextBlock Text="생년월일" Style="{StaticResource FieldLabel}" />
-                        <TextBlock x:Name="BirthText" Text="{Binding Patient.BirthText}" Style="{StaticResource FieldValue}" />
+                        <TextBox x:Name="BirthText" Text="{Binding Patient.BirthText, Mode=OneWay}" Style="{StaticResource FieldValueBox}" />
                     </StackPanel>
                 </Border>
                 <Border DockPanel.Dock="Top" Style="{StaticResource FieldBox}">
                     <StackPanel>
                         <TextBlock Text="휴대폰번호" Style="{StaticResource FieldLabel}" />
-                        <TextBlock Text="{Binding Patient.Tel}" Style="{StaticResource FieldValue}" />
+                        <TextBox x:Name="TelText" Text="{Binding Patient.Tel, Mode=OneWay}" Style="{StaticResource FieldValueBox}" />
                     </StackPanel>
                 </Border>
                 <Border DockPanel.Dock="Top" Style="{StaticResource FieldBox}">
                     <StackPanel>
                         <TextBlock Text="주소" Style="{StaticResource FieldLabel}" />
-                        <TextBlock x:Name="AddrText" Text="{Binding Patient.Addr}" Style="{StaticResource FieldValue}" MinHeight="40" />
+                        <TextBox x:Name="AddrText" Text="{Binding Patient.Addr, Mode=OneWay}" Style="{StaticResource FieldValueBox}" MinHeight="40" />
                     </StackPanel>
                 </Border>
                 <Border DockPanel.Dock="Top" Style="{StaticResource FieldBox}">
                     <StackPanel>
                         <TextBlock Text="상세주소" Style="{StaticResource FieldLabel}" />
                         <!-- 주소와 같이 2줄 높이 -->
-                        <TextBlock x:Name="AddrDtlText" Text="{Binding Patient.AddrDtl}" Style="{StaticResource FieldValue}" MinHeight="40" />
+                        <TextBox x:Name="AddrDtlText" Text="{Binding Patient.AddrDtl, Mode=OneWay}" Style="{StaticResource FieldValueBox}" MinHeight="40" />
                     </StackPanel>
                 </Border>
 

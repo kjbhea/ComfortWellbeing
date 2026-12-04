@@ -101,6 +101,30 @@
                 <Setter Property="TextWrapping" Value="Wrap" />
                 <Setter Property="MinHeight" Value="20" />
             </Style>
+            <!-- 읽기 전용 값 칸: FieldValue 와 같은 모양, 수정 불가 · 선택/복사 가능 -->
+            <Style x:Key="FieldValueBox" TargetType="{x:Type TextBox}">
+                <Setter Property="IsReadOnly" Value="True" />
+                <Setter Property="IsTabStop" Value="False" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <!-- TextBox 내부 여백(2px)만큼 당겨 라벨과 왼쪽 정렬 -->
+                <Setter Property="Margin" Value="-2,0,0,0" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="MinHeight" Value="20" />
+                <Setter Property="Cursor" Value="IBeam" />
+                <Setter Property="ContextMenu" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type TextBox}">
+                            <ScrollViewer x:Name="PART_ContentHost" Background="{TemplateBinding Background}"
+                                          Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
 
             <!-- 패널 제목 -->
             <Style x:Key="PanelTitle" TargetType="TextBlock">
