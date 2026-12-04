@@ -51,6 +51,9 @@
                         <ui:Button x:Name="BtnInWarh" Style="{StaticResource HeaderButton}"
                                    Content="입고관리" Icon="{ui:SymbolIcon BoxArrowLeft24}"
                                    Click="OpenInWarh_Click" />
+                        <ui:Button x:Name="BtnStock" Style="{StaticResource HeaderButton}"
+                                   Content="재고관리" Icon="{ui:SymbolIcon BoxCheckmark24}"
+                                   Click="OpenStock_Click" />
                         <ui:Button x:Name="BtnMinusRate" Style="{StaticResource HeaderButton}"
                                    Content="감액율관리" Icon="{ui:SymbolIcon Tag24}"
                                    Click="OpenMinusRate_Click" />

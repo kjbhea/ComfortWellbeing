@@ -163,3 +163,59 @@ public partial class HerbCode : ObservableObject
 
 /// <summary>영수증 출력 자료: 환자정보 + 영수정보 + 처방정보</summary>
 public record ReceiptPrint(Patient Patient, Receipt Receipt, IReadOnlyList<OrderItem> Orders);
+
+/// <summary>재고관리: 일일재고 일자 (pam.wb_stockdaily 일자별 요약)</summary>
+public class StockDate
+{
+    public string AplDate { get; init; } = string.Empty;
+    public long ItemCnt { get; init; }
+
+    /// <summary>조정수량이 있는 품목 수</summary>
+    public long AdjsItemCnt { get; init; }
+}
+
+/// <summary>
+/// 재고관리: 일자·코드별 재고 행. 사용자는 재고수량을 고치고,
+/// 계산 재고(이월 + 입고 - 사용)와의 차이가 조정수량으로 저장된다.
+/// </summary>
+public partial class StockItem : ObservableObject
+{
+    public string HerbCd { get; init; } = string.Empty;
+    public string HerbNm { get; init; } = string.Empty;
+
+    /// <summary>이월(시작) 재고</summary>
+    public long CarrfrCnt { get; init; }
+    public long IWarhCnt { get; init; }
+    public long UseCnt { get; init; }
+
+    /// <summary>불러올 때의 재고수량 (변경 여부 판단)</summary>
+    public long OriginalStockCnt { get; init; }
+
+    /// <summary>계산 재고 = 이월 + 입고 - 사용 (조정 전)</summary>
+    public long BaseCnt => CarrfrCnt + IWarhCnt - UseCnt;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AdjsCnt))]
+    [NotifyPropertyChangedFor(nameof(IsChanged))]
+    private long _stockCnt;
+
+    /// <summary>조정수량 = 재고수량 - 계산 재고</summary>
+    public long AdjsCnt => StockCnt - BaseCnt;
+
+    public bool IsChanged => StockCnt != OriginalStockCnt;
+
+    private bool _initializing;
+
+    /// <summary>불러온 재고수량 설정 (기존 음수 재고도 그대로 표시)</summary>
+    public void InitStock(long value)
+    {
+        _initializing = true;
+        StockCnt = value;
+        _initializing = false;
+    }
+
+    partial void OnStockCntChanged(long value)
+    {
+        if (!_initializing && value < 0) StockCnt = 0; // 사용자가 입력하는 재고수량은 0 이상
+    }
+}

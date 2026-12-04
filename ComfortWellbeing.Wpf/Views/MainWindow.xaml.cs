@@ -25,6 +25,15 @@ public partial class MainWindow : FluentWindow
         if (window.StockChanged) await MainView.RefreshStockAsync();
     }
 
+    private async void OpenStock_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new StockDailyWindow { Owner = this };
+        window.ShowDialog();
+
+        // 재고수량이 수정되었으면 약속처방 재고를 다시 불러온다
+        if (window.StockChanged) await MainView.RefreshStockAsync();
+    }
+
     private async void OpenMinusRate_Click(object sender, RoutedEventArgs e)
     {
         var window = new MinusRateWindow { Owner = this };
