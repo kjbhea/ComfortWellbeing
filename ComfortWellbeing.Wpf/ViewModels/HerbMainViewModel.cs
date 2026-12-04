@@ -39,6 +39,9 @@ public partial class HerbMainViewModel : ViewModelBase
     public HerbMainViewModel()
     {
         Orders.CollectionChanged += OnOrdersChanged;
+        SetCodesView = System.Windows.Data.CollectionViewSource.GetDefaultView(SetCodes);
+        SetCodesView.Filter = MatchSetCodeFilter;
+        SetCodes.CollectionChanged += (_, _) => NotifySetCodeCount();
     }
 
     /// <summary>환자번호 입력 후 포커스를 되돌릴 때 View 에서 구독</summary>
@@ -92,6 +95,7 @@ public partial class HerbMainViewModel : ViewModelBase
         PtNoInput = string.Empty;
         ClearMemo();
         ClearReceipts();
+        SetCodeFilter = string.Empty;
         ResetOrder();
         FocusPatientRequested?.Invoke();
     }
@@ -268,6 +272,50 @@ public partial class HerbMainViewModel : ViewModelBase
         });
 
         if (ok) await Dialog.InfoAsync("수납취소 완료");
+    }
+
+    #endregion
+
+    #region 약속처방 검색
+
+    /// <summary>약속처방 그리드가 보는 뷰 (검색어로 거른다)</summary>
+    public ICollectionView SetCodesView { get; }
+
+    /// <summary>약속처방 검색어: 처방코드·처방명에 포함되면 표시 (대소문자 무시)</summary>
+    [ObservableProperty] private string _setCodeFilter = string.Empty;
+
+    partial void OnSetCodeFilterChanged(string value)
+    {
+        SetCodesView.Refresh();
+        // 선택한 코드가 걸러졌으면 첫 번째 검색 결과를 선택 (Enter 로 바로 추가)
+        if (SelectedSetCode is null || !MatchSetCodeFilter(SelectedSetCode))
+        {
+            SelectedSetCode = SetCodesView.Cast<SetCode>().FirstOrDefault();
+        }
+        NotifySetCodeCount();
+    }
+
+    private bool MatchSetCodeFilter(object item)
+    {
+        var keyword = SetCodeFilter.Trim();
+        if (keyword.Length == 0) return true;
+        return item is SetCode c
+               && (c.HerbCd.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                   || c.HerbNm.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private int SetCodeMatchCount => SetCodesView.Cast<object>().Count();
+
+    public string SetCodeCountText => string.IsNullOrWhiteSpace(SetCodeFilter)
+        ? $"전체 {SetCodes.Count:N0}건"
+        : $"검색결과 {SetCodeMatchCount:N0}건 / 전체 {SetCodes.Count:N0}건";
+
+    public bool HasNoSetCodeMatch => SetCodes.Count > 0 && SetCodeMatchCount == 0;
+
+    private void NotifySetCodeCount()
+    {
+        OnPropertyChanged(nameof(SetCodeCountText));
+        OnPropertyChanged(nameof(HasNoSetCodeMatch));
     }
 
     #endregion

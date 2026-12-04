@@ -31,6 +31,7 @@ public partial class HerbMainView : UserControl
         {
             AttachCodeLookupMenu(grid);
         }
+        SetCodeSearchBox.PreviewKeyDown += SetCodeSearchBox_PreviewKeyDown;
         Loaded += OnLoaded;
     }
 
@@ -41,6 +42,39 @@ public partial class HerbMainView : UserControl
 
         PtNoBox.Focus();
         await _vm.InitializeAsync();
+    }
+
+    /// <summary>
+    /// 약속처방 검색창 키: ↓ 검색 결과 목록으로 이동, Enter 선택한(첫 번째) 결과를 처방내역에 추가,
+    /// ESC 검색어 지우기 (검색어가 없으면 기존대로 화면 전체 초기화)
+    /// </summary>
+    private void SetCodeSearchBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case System.Windows.Input.Key.Down:
+                if (SetCodeGrid.Items.Count == 0) return;
+                e.Handled = true;
+                var item = SetCodeGrid.SelectedItem ?? SetCodeGrid.Items[0];
+                SetCodeGrid.SelectedItem = item;
+                SetCodeGrid.ScrollIntoView(item);
+                SetCodeGrid.UpdateLayout();
+                SetCodeGrid.CurrentCell = new DataGridCellInfo(item, SetCodeGrid.Columns[1]);
+                if (SetCodeGrid.Columns[1].GetCellContent(item)?.Parent is DataGridCell cell) cell.Focus();
+                else SetCodeGrid.Focus();
+                break;
+
+            case System.Windows.Input.Key.Enter:
+                e.Handled = true;
+                if (_vm.AddSetCodeCommand.CanExecute(null)) _vm.AddSetCodeCommand.Execute(null);
+                break;
+
+            case System.Windows.Input.Key.Escape:
+                if (string.IsNullOrEmpty(_vm.SetCodeFilter)) return;
+                e.Handled = true;
+                _vm.SetCodeFilter = string.Empty;
+                break;
+        }
     }
 
     /// <summary>

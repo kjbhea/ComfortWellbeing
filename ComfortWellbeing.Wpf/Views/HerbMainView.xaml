@@ -122,66 +122,21 @@
             </TabControl.ItemContainerStyle>
             <!-- ===================== 구매 ===================== -->
             <TabItem Header="구매">
+                <!-- 왼쪽(넓게): 처방내역 + 아래 수납정보 / 오른쪽: 약속처방(검색) -->
                 <Grid Margin="0,12,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="380" />
-                        <ColumnDefinition Width="12" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="12" />
-                        <ColumnDefinition Width="320" />
+                        <ColumnDefinition Width="440" />
                     </Grid.ColumnDefinitions>
-
-                    <!-- 약속처방 -->
-                    <ui:Card Grid.Column="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
-                        <DockPanel>
-                            <Grid DockPanel.Dock="Top">
-                                <ui:TextBlock Text="약속처방" FontTypography="BodyStrong" Margin="0,0,0,8" />
-                                <ui:TextBlock Text="더블클릭하여 추가" HorizontalAlignment="Right"
-                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
-                            </Grid>
-                            <ui:DataGrid x:Name="SetCodeGrid"
-                                      Style="{StaticResource ListGrid}"
-                                      ItemsSource="{Binding SetCodes}"
-                                      SelectedItem="{Binding SelectedSetCode}">
-                                <ui:DataGrid.InputBindings>
-                                    <MouseBinding Gesture="LeftDoubleClick" Command="{Binding AddSetCodeCommand}" />
-                                    <KeyBinding Key="Return" Command="{Binding AddSetCodeCommand}" />
-                                </ui:DataGrid.InputBindings>
-                                <ui:DataGrid.Columns>
-                                    <DataGridTextColumn Header="처방코드" Width="90" Binding="{Binding HerbCd}"
-                                                        ElementStyle="{StaticResource CenterCell}" />
-                                    <DataGridTextColumn Header="처방명" Width="*" Binding="{Binding HerbNm}" />
-                                    <DataGridTextColumn Header="단가" Width="80" Binding="{Binding BasAmt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
-                                    <!-- 재고: 현재 재고 - 처방내역에 담은 수량. 0 이하면 품절(처방 불가) -->
-                                    <DataGridTemplateColumn Header="재고" Width="64" HeaderStyle="{StaticResource RightHeader}">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
-                                                           AutomationProperties.AutomationId="StockCell">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="Text" Value="{Binding AvailCnt, StringFormat=N0}" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsSoldOut}" Value="True">
-                                                                    <Setter Property="Text" Value="품절" />
-                                                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                </ui:DataGrid.Columns>
-                            </ui:DataGrid>
-                        </DockPanel>
-                    </ui:Card>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="12" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
                     <!-- 처방내역 -->
-                    <ui:Card Grid.Column="2" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <ui:Card Grid.Column="0" Grid.Row="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                         <DockPanel>
                             <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
                                 <ui:TextBlock Text="처방내역" FontTypography="BodyStrong" VerticalAlignment="Center" Margin="0" />
@@ -228,56 +183,143 @@
                         </DockPanel>
                     </ui:Card>
 
-                    <!-- 수납정보 -->
-                    <ui:Card Grid.Column="4" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
-                        <DockPanel>
-                            <ui:TextBlock DockPanel.Dock="Top" Text="수납정보" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                    <!-- 수납정보 (처방내역 아래 가로 배치) -->
+                    <ui:Card Grid.Column="0" Grid.Row="2" Padding="16,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="200" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.Resources>
+                                <Style x:Key="PayLabel" TargetType="ui:TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <Setter Property="Margin" Value="0,0,0,4" />
+                                </Style>
+                            </Grid.Resources>
 
-                            <ui:Button DockPanel.Dock="Bottom"
+                            <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Margin="0,0,0,10">
+                                <ui:TextBlock Text="수납정보" FontTypography="BodyStrong" VerticalAlignment="Center" Margin="0,0,24,0" />
+                                <ui:TextBlock Text="계정과목" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <RadioButton Content="카드" GroupName="Acc" MinWidth="80"
+                                             IsChecked="{Binding Account, Converter={StaticResource EnumBool}, ConverterParameter=Card}" />
+                                <RadioButton Content="현금" GroupName="Acc" MinWidth="80"
+                                             IsChecked="{Binding Account, Converter={StaticResource EnumBool}, ConverterParameter=Cash}" />
+                                <RadioButton Content="계좌이체" GroupName="Acc" MinWidth="80"
+                                             IsChecked="{Binding Account, Converter={StaticResource EnumBool}, ConverterParameter=Online}" />
+                            </StackPanel>
+
+                            <Grid Grid.Row="1" Grid.Column="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <ui:TextBlock Text="총계산금액" Style="{StaticResource PayLabel}" />
+                                    <ui:TextBlock x:Name="CalcAmtText" Text="{Binding CalcAmt, StringFormat={}{0:N0} 원}"
+                                                  FontSize="22" HorizontalAlignment="Right" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <!-- 감액율: 선택하면 총계산금액 × 감액율 을 감액금액에 표시. 감액금액을 직접 입력하면 "직접 입력" -->
+                                <StackPanel Grid.Column="2">
+                                    <ui:TextBlock Text="감액율" Style="{StaticResource PayLabel}" />
+                                    <ComboBox x:Name="MinusRateCombo" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding MinusRates}"
+                                              SelectedItem="{Binding SelectedMinusRate}"
+                                              DisplayMemberPath="DisplayName" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <ui:TextBlock Text="감액금액" Style="{StaticResource PayLabel}" />
+                                    <ui:NumberBox x:Name="MinusAmtBox" Value="{Binding MinusAmt, Converter={StaticResource LongToDouble}, UpdateSourceTrigger=PropertyChanged}"
+                                                  Minimum="0" MaxDecimalPlaces="0" SmallChange="1000" LargeChange="10000"
+                                                  SpinButtonPlacementMode="Inline" FontSize="18" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="6">
+                                    <ui:TextBlock Text="받을금액" Style="{StaticResource PayLabel}" />
+                                    <ui:TextBlock x:Name="PayAmtText" Text="{Binding PayAmt, StringFormat={}{0:N0} 원}"
+                                                  FontSize="28" FontWeight="Bold" HorizontalAlignment="Right"
+                                                  Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <ui:Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="2"
                                        Content="수   납"
                                        Icon="{ui:SymbolIcon Payment24}"
                                        Appearance="Primary"
-                                       HorizontalAlignment="Stretch"
-                                       Height="56" FontSize="18"
+                                       HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                       MinHeight="64" FontSize="18"
                                        Command="{Binding PayCommand}"
                                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
+                        </Grid>
+                    </ui:Card>
 
-                            <StackPanel>
-                                <ui:TextBlock Text="총계산금액" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <ui:TextBlock x:Name="CalcAmtText" Text="{Binding CalcAmt, StringFormat={}{0:N0} 원}"
-                                           FontSize="22" HorizontalAlignment="Right" Margin="0,2,0,14" />
-
-                                <!-- 감액율: 선택하면 총계산금액 × 감액율 을 감액금액에 표시. 감액금액을 직접 입력하면 "직접 입력" -->
-                                <ui:TextBlock Text="감액율" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,0,4" />
-                                <ComboBox x:Name="MinusRateCombo" Margin="0,0,0,14" HorizontalAlignment="Stretch"
-                                          ItemsSource="{Binding MinusRates}"
-                                          SelectedItem="{Binding SelectedMinusRate}"
-                                          DisplayMemberPath="DisplayName" />
-
-                                <ui:TextBlock Text="감액금액" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,0,4" />
-                                <ui:NumberBox x:Name="MinusAmtBox" Value="{Binding MinusAmt, Converter={StaticResource LongToDouble}, UpdateSourceTrigger=PropertyChanged}"
-                                              Minimum="0" MaxDecimalPlaces="0" SmallChange="1000" LargeChange="10000"
-                                              SpinButtonPlacementMode="Inline"
-                                              FontSize="18" Margin="0,0,0,14" />
-
-                                <ui:TextBlock Text="계정과목" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,0,4" />
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                                    <RadioButton Content="카드" GroupName="Acc" MinWidth="80"
-                                                 IsChecked="{Binding Account, Converter={StaticResource EnumBool}, ConverterParameter=Card}" />
-                                    <RadioButton Content="현금" GroupName="Acc" MinWidth="80"
-                                                 IsChecked="{Binding Account, Converter={StaticResource EnumBool}, ConverterParameter=Cash}" />
-                                    <RadioButton Content="계좌이체" GroupName="Acc" MinWidth="80"
-                                                 IsChecked="{Binding Account, Converter={StaticResource EnumBool}, ConverterParameter=Online}" />
-                                </StackPanel>
-
-                                <Separator Margin="0,0,0,12" />
-
-                                <ui:TextBlock Text="받을금액" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <ui:TextBlock x:Name="PayAmtText" Text="{Binding PayAmt, StringFormat={}{0:N0} 원}"
-                                           FontSize="32" FontWeight="Bold" HorizontalAlignment="Right"
-                                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                           Margin="0,2,0,12" />
-                            </StackPanel>
+                    <!-- 약속처방 (오른쪽, 그리드 위 검색) -->
+                    <ui:Card Grid.Column="2" Grid.Row="0" Grid.RowSpan="3" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <DockPanel>
+                            <ui:TextBlock DockPanel.Dock="Top" Text="약속처방" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                            <!-- 입력하는 즉시 처방코드·처방명으로 약속처방 목록을 거른다. ↓: 목록으로, Enter: 추가, ESC: 검색어 지우기 -->
+                            <ui:TextBox x:Name="SetCodeSearchBox" DockPanel.Dock="Top"
+                                        PlaceholderText="처방코드 / 처방명 검색"
+                                        Icon="{ui:SymbolIcon Search24}"
+                                        Text="{Binding SetCodeFilter, UpdateSourceTrigger=PropertyChanged}" />
+                            <Grid DockPanel.Dock="Top" Margin="0,6,0,8">
+                                <ui:TextBlock x:Name="SetCodeCountText" Text="{Binding SetCodeCountText}"
+                                              Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <ui:TextBlock Text="더블클릭 또는 Enter로 추가" HorizontalAlignment="Right"
+                                              Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            </Grid>
+                            <Grid>
+                                <ui:DataGrid x:Name="SetCodeGrid"
+                                          Style="{StaticResource ListGrid}"
+                                          ItemsSource="{Binding SetCodesView}"
+                                          SelectedItem="{Binding SelectedSetCode}">
+                                    <ui:DataGrid.InputBindings>
+                                        <MouseBinding Gesture="LeftDoubleClick" Command="{Binding AddSetCodeCommand}" />
+                                        <KeyBinding Key="Return" Command="{Binding AddSetCodeCommand}" />
+                                    </ui:DataGrid.InputBindings>
+                                    <ui:DataGrid.Columns>
+                                        <DataGridTextColumn Header="처방코드" Width="90" Binding="{Binding HerbCd}"
+                                                            ElementStyle="{StaticResource CenterCell}" />
+                                        <DataGridTextColumn Header="처방명" Width="*" Binding="{Binding HerbNm}" />
+                                        <DataGridTextColumn Header="단가" Width="80" Binding="{Binding BasAmt, StringFormat=N0}"
+                                                            ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
+                                        <!-- 재고: 현재 재고 - 처방내역에 담은 수량. 0 이하면 품절(처방 불가) -->
+                                        <DataGridTemplateColumn Header="재고" Width="72" HeaderStyle="{StaticResource RightHeader}">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                               Margin="0,0,12,0" AutomationProperties.AutomationId="StockCell">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Text" Value="{Binding AvailCnt, StringFormat=N0}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsSoldOut}" Value="True">
+                                                                        <Setter Property="Text" Value="품절" />
+                                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </ui:DataGrid.Columns>
+                                </ui:DataGrid>
+                                <ui:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Text="검색 결과가 없습니다."
+                                              Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                              Visibility="{Binding HasNoSetCodeMatch, Converter={StaticResource BoolToVis}}" />
+                            </Grid>
                         </DockPanel>
                     </ui:Card>
                 </Grid>
