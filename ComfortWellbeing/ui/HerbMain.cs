@@ -351,6 +351,13 @@ namespace ComfortWellbeing
 
         private void BtnPrintAddr_Click(object sender, EventArgs e)
         {
+            // 환자번호 입력란은 Model.Patient.PtNo 에 바로 반영되므로, 조회 완료 여부는 환자명으로 판단
+            if (Model.Patient == null || string.IsNullOrEmpty(Model.Patient.PtKorNm))
+            {
+                MTSMessageBox.Show("환자를 먼저 조회하세요.");
+                return;
+            }
+
             RptAddr rpt = new RptAddr(Model.Patient);
             rpt.RequestParameters = false;
 

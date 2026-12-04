@@ -21,12 +21,17 @@ public partial class HerbMainView : UserControl
         DataContext = _vm;
 
         _vm.FocusPatientRequested += () => PtNoBox.Focus();
+        _vm.Orders.CollectionChanged += KeepOrderGridFocus;
+        // 편집 중이 아닌 상태의 Delete(행 삭제) 표시: 삭제 후 포커스를 되돌린다
+        OrderGrid.PreviewKeyDown += (_, e) =>
+            _deletingOrderByKey = e.Key == System.Windows.Input.Key.Delete && !IsEditingCell(OrderGrid);
 
         // 처방코드가 있는 그리드: 우클릭 → 코드조회
         foreach (var grid in new System.Windows.Controls.DataGrid[] { SetCodeGrid, OrderGrid, ReceiptOrderGrid, PurchaseGrid })
         {
             AttachCodeLookupMenu(grid);
         }
+        SetCodeSearchBox.PreviewKeyDown += SetCodeSearchBox_PreviewKeyDown;
         Loaded += OnLoaded;
     }
 
@@ -36,8 +41,87 @@ public partial class HerbMainView : UserControl
         if (DesignerProperties.GetIsInDesignMode(this)) return;
 
         PtNoBox.Focus();
-        await _vm.LoadSetCodesCommand.ExecuteAsync(null);
+        await _vm.InitializeAsync();
     }
+
+    /// <summary>
+    /// 약속처방 검색창 키: ↓ 검색 결과 목록으로 이동, Enter 선택한(첫 번째) 결과를 처방내역에 추가,
+    /// ESC 검색어 지우기 (검색어가 없으면 기존대로 화면 전체 초기화)
+    /// </summary>
+    private void SetCodeSearchBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case System.Windows.Input.Key.Down:
+                if (SetCodeGrid.Items.Count == 0) return;
+                e.Handled = true;
+                var item = SetCodeGrid.SelectedItem ?? SetCodeGrid.Items[0];
+                SetCodeGrid.SelectedItem = item;
+                SetCodeGrid.ScrollIntoView(item);
+                SetCodeGrid.UpdateLayout();
+                SetCodeGrid.CurrentCell = new DataGridCellInfo(item, SetCodeGrid.Columns[1]);
+                if (SetCodeGrid.Columns[1].GetCellContent(item)?.Parent is DataGridCell cell) cell.Focus();
+                else SetCodeGrid.Focus();
+                break;
+
+            case System.Windows.Input.Key.Enter:
+                e.Handled = true;
+                if (_vm.AddSetCodeCommand.CanExecute(null)) _vm.AddSetCodeCommand.Execute(null);
+                break;
+
+            case System.Windows.Input.Key.Escape:
+                if (string.IsNullOrEmpty(_vm.SetCodeFilter)) return;
+                e.Handled = true;
+                _vm.SetCodeFilter = string.Empty;
+                break;
+        }
+    }
+
+    /// <summary>
+    /// 처방내역에서 행을 Delete 로 지우면 포커스를 가진 행이 사라져 키보드 포커스가 화면 밖으로 빠지고,
+    /// 이후 ESC(전체 초기화) 등 화면 단축키가 동작하지 않는다.
+    /// 지운 자리의 다음 행(없으면 그리드)으로 포커스를 되돌린다.
+    /// </summary>
+    private bool _deletingOrderByKey;
+
+    /// <summary>셀 편집 중(수량 입력란)이면 Delete 는 글자 삭제다</summary>
+    private static bool IsEditingCell(System.Windows.Controls.DataGrid grid)
+        => grid.IsKeyboardFocusWithin
+           && System.Windows.Input.Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase;
+
+    private void KeepOrderGridFocus(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action != System.Collections.Specialized.NotifyCollectionChangedAction.Remove) return;
+        if (!_deletingOrderByKey && !OrderGrid.IsKeyboardFocusWithin) return;
+        _deletingOrderByKey = false;
+
+        var index = e.OldStartingIndex;
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (OrderGrid.Items.Count == 0)
+            {
+                OrderGrid.Focus();
+                return;
+            }
+
+            index = Math.Clamp(index, 0, OrderGrid.Items.Count - 1);
+            var item = OrderGrid.Items[index];
+            OrderGrid.SelectedItem = item;
+            OrderGrid.ScrollIntoView(item);
+            OrderGrid.UpdateLayout();
+
+            var column = OrderGrid.Columns[1]; // 처방명 (읽기 전용)
+            OrderGrid.CurrentCell = new DataGridCellInfo(item, column);
+            if (column.GetCellContent(item)?.Parent is DataGridCell cell) cell.Focus();
+            else OrderGrid.Focus();
+        }, System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    /// <summary>수납정보 감액율 목록을 다시 불러온다 (감액율관리 후)</summary>
+    public Task RefreshMinusRatesAsync() => _vm.LoadMinusRatesAsync();
+
+    /// <summary>약속처방 재고를 다시 불러온다 (입고관리 후)</summary>
+    public Task RefreshStockAsync() => _vm.LoadSetCodesCommand.ExecuteAsync(null);
 
     /// <summary>그리드에 "코드조회" 컨텍스트 메뉴를 붙인다. 처방코드가 있는 행 위에서만 열린다.</summary>
     private void AttachCodeLookupMenu(System.Windows.Controls.DataGrid grid)
@@ -76,6 +160,23 @@ public partial class HerbMainView : UserControl
 
         var document = Services.AddressLabelDocument.Create(_vm.Patient);
         var window = new PrintPreviewWindow(document, "주소출력") { Owner = Window.GetWindow(this) };
+        window.ShowDialog();
+    }
+
+    /// <summary>영수증 출력 (구매 탭): 방금 수납한 영수, 없으면 가장 최근 정상 영수</summary>
+    private async void PrintReceipt_Click(object sender, RoutedEventArgs e)
+        => ShowReceipt(await _vm.PrepareLatestReceiptPrintAsync());
+
+    /// <summary>영수증 출력 (수납기록 탭): 선택한 영수</summary>
+    private async void PrintSelectedReceipt_Click(object sender, RoutedEventArgs e)
+        => ShowReceipt(await _vm.PrepareSelectedReceiptPrintAsync());
+
+    private void ShowReceipt(ReceiptPrint? data)
+    {
+        if (data is null) return;
+
+        var document = Services.ReceiptDocument.Create(data, DateTime.Now);
+        var window = new PrintPreviewWindow(document, $"영수증 - 영수번호 {data.Receipt.RcpNo}") { Owner = Window.GetWindow(this) };
         window.ShowDialog();
     }
 

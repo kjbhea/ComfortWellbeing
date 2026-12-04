@@ -30,6 +30,32 @@ public class HerbCodeRepository
         });
     }
 
+    /// <summary>약속처방: 기준일자에 유효한(AplFrDate ~ AplToDate) 코드 목록</summary>
+    public Task<List<SetCode>> FindValidListAsync(DateTime date)
+    {
+        const string sql = """
+            SELECT a.HerbCd, a.AplFrDate, a.AplToDate, a.HerbNm, a.Company, a.BasAmt
+              FROM pam.wb_bherbcd a
+             INNER JOIN (SELECT HerbCd, MAX(AplFrDate) AplFrDate
+                           FROM pam.wb_bherbcd
+                          WHERE @D BETWEEN AplFrDate AND AplToDate
+                          GROUP BY HerbCd) b
+                ON a.HerbCd = b.HerbCd
+               AND a.AplFrDate = b.AplFrDate
+             ORDER BY a.HerbCd
+            """;
+
+        return Db.QueryAsync(sql, r => new SetCode
+        {
+            HerbCd = r.Str("HerbCd"),
+            AplFrDate = r.Str("AplFrDate"),
+            AplToDate = r.Str("AplToDate"),
+            HerbNm = r.Str("HerbNm"),
+            Company = r.Str("Company"),
+            BasAmt = r.Long("BasAmt"),
+        }, ("@D", date.ToString("yyyyMMdd")));
+    }
+
     /// <summary>코드의 적용시작일 이력 (최신순)</summary>
     public Task<List<string>> FindAplDatesAsync(string herbCd)
     {

@@ -1,5 +1,6 @@
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using ComfortWellbeing.Desktop.Services;
 
 namespace ComfortWellbeing.Desktop.ViewModels;
@@ -7,8 +8,9 @@ namespace ComfortWellbeing.Desktop.ViewModels;
 /// <summary>썸네일 미리보기용 색 묶음</summary>
 public sealed record ThumbPalette(Brush Background, Brush Card, Brush Text, Brush Subtle)
 {
-    public static readonly ThumbPalette Light = new(Hex("#F3F3F3"), Hex("#FFFFFF"), Hex("#1B1B1B"), Hex("#D0D0D0"));
-    public static readonly ThumbPalette Dark = new(Hex("#202020"), Hex("#2D2D2D"), Hex("#F2F2F2"), Hex("#4A4A4A"));
+    // 메인화면 시안 색 (DesignBrushes 와 같은 계열)
+    public static readonly ThumbPalette Light = new(Hex("#EEF3FB"), Hex("#FFFFFF"), Hex("#1B2A41"), Hex("#D4DEF0"));
+    public static readonly ThumbPalette Dark = new(Hex("#14181F"), Hex("#1E232C"), Hex("#F2F2F2"), Hex("#3A4252"));
 
     private static Brush Hex(string hex)
     {
@@ -52,6 +54,14 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AccentBrush))]
     private AppAccent _selectedAccent;
+
+    /// <summary>기본 테마(시안: 라이트 + 블루)로 선택을 되돌린다. 적용 버튼을 눌러야 반영된다.</summary>
+    [RelayCommand]
+    private void ResetToDefault()
+    {
+        SelectedMode = ThemeService.DefaultMode;
+        SelectedAccent = ThemeService.DefaultAccent;
+    }
 
     /// <summary>썸네일에 쓰이는 현재 선택 강조색</summary>
     public Brush AccentBrush => Accents.First(a => a.Accent == SelectedAccent).Brush;

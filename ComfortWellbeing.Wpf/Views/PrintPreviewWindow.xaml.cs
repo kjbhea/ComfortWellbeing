@@ -18,7 +18,6 @@ public partial class PrintPreviewWindow : FluentWindow
 
         Title = title;
         TitleBarControl.Title = title;
-        HeaderText.Text = title;
         Viewer.Document = document;
         Loaded += (_, _) => Viewer.FitToWidth();
     }
@@ -26,6 +25,9 @@ public partial class PrintPreviewWindow : FluentWindow
     private void Print_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new System.Windows.Controls.PrintDialog();
+        // 가로 문서(수입집계표 등)는 용지 방향도 가로로
+        var size = _document.DocumentPaginator.PageSize;
+        if (size.Width > size.Height) dialog.PrintTicket.PageOrientation = System.Printing.PageOrientation.Landscape;
         if (dialog.ShowDialog() != true) return;
         dialog.PrintDocument(_document.DocumentPaginator, _jobName);
     }

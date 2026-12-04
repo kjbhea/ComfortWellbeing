@@ -18,24 +18,23 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar x:Name="TitleBarControl" Grid.Row="0" Title="코드관리" ShowMinimize="False" />
+        <ui:TitleBar x:Name="TitleBarControl" Grid.Row="0" Title="코드관리" Style="{StaticResource SubTitleBar}" ShowMinimize="False" />
 
-        <!-- 툴바 -->
-        <Grid Grid.Row="1" Margin="16,4,16,8">
-            <ui:TextBlock x:Name="HeaderText" Text="영양제 코드관리" FontTypography="Subtitle" VerticalAlignment="Center" />
+        <!-- 하단 버튼 -->
+        <Grid Grid.Row="2" Margin="16,0,16,16">
             <StackPanel x:Name="EditButtons" Orientation="Horizontal" HorizontalAlignment="Right">
-                <ui:Button Content="조회" Icon="{ui:SymbolIcon Search24}" Margin="0,0,8,0" Command="{Binding SearchCommand}" />
-                <ui:Button Content="신규" Icon="{ui:SymbolIcon Add24}" Margin="0,0,8,0" Command="{Binding NewCommand}" />
-                <ui:Button Content="저장" Icon="{ui:SymbolIcon Save24}" Margin="0,0,8,0" Appearance="Primary" Command="{Binding SaveCommand}" />
-                <ui:Button Content="삭제" Icon="{ui:SymbolIcon Delete24}" Appearance="Danger" Command="{Binding DeleteCommand}" />
+                <ui:Button MinWidth="96" Content="조회" Icon="{ui:SymbolIcon Search24}" Margin="0,0,8,0" Command="{Binding SearchCommand}" />
+                <ui:Button MinWidth="96" Content="신규" Icon="{ui:SymbolIcon Add24}" Margin="0,0,8,0" Command="{Binding NewCommand}" />
+                <ui:Button MinWidth="96" Content="저장" Icon="{ui:SymbolIcon Save24}" Margin="0,0,8,0" Appearance="Primary" Command="{Binding SaveCommand}" />
+                <ui:Button MinWidth="96" Content="삭제" Icon="{ui:SymbolIcon Delete24}" Appearance="Danger" Command="{Binding DeleteCommand}" />
             </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="2" Margin="16,0,16,16">
+        <Grid Grid.Row="1" Margin="16,12,16,12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ListColumn" Width="460" />
                 <ColumnDefinition x:Name="GapColumn" Width="12" />
@@ -121,13 +120,13 @@
 
                         <!-- 한글명칭 / 제조사 -->
                         <ui:TextBlock Grid.Row="2" Grid.Column="0" Text="한글명칭" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
-                        <ui:TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Current.HerbNm, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:TextBox x:Name="HerbNmBox" Grid.Row="2" Grid.Column="1" Text="{Binding Current.HerbNm, UpdateSourceTrigger=PropertyChanged}" />
                         <ui:TextBlock Grid.Row="2" Grid.Column="3" Text="제조사" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
-                        <ui:TextBox Grid.Row="2" Grid.Column="4" Text="{Binding Current.Company, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:TextBox x:Name="CompanyBox" Grid.Row="2" Grid.Column="4" Text="{Binding Current.Company, UpdateSourceTrigger=PropertyChanged}" />
 
                         <!-- 단가 / 총량 -->
                         <ui:TextBlock Grid.Row="3" Grid.Column="0" Text="단가" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
-                        <ui:NumberBox Grid.Row="3" Grid.Column="1" Margin="0,0,0,12"
+                        <ui:NumberBox x:Name="BasAmtBox" Grid.Row="3" Grid.Column="1" Margin="0,0,0,12"
                                       Minimum="0" Maximum="99999" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
                                       Value="{Binding Current.BasAmt, Converter={StaticResource LongToDouble}}" />
                         <ui:TextBlock Grid.Row="3" Grid.Column="3" Text="총량" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />

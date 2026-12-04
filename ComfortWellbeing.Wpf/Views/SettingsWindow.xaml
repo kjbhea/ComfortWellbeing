@@ -56,58 +56,87 @@
             </Setter>
         </Style>
 
-        <!-- 미니 화면: 타이틀 바 + 카드 두 개 + 강조색 버튼 -->
+        <!-- 미니 화면 (메인화면 시안): 강조색 상단 바 + 왼쪽 환자정보 + 가운데 처방내역 + 오른쪽 약속처방 + 아래 수납 -->
         <DataTemplate x:Key="MiniScreen" DataType="{x:Type vm:ThumbPalette}">
-            <Border Background="{Binding Background}" CornerRadius="6" Width="160" Height="100">
-                <Grid Margin="8">
+            <Border Background="{Binding Background}" CornerRadius="6" Width="160" Height="100" ClipToBounds="True">
+                <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="10" />
+                        <RowDefinition Height="14" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="6" />
-                        <ColumnDefinition Width="2*" />
-                    </Grid.ColumnDefinitions>
 
-                    <!-- 타이틀 -->
-                    <Border Grid.ColumnSpan="3" Width="48" Height="4" CornerRadius="2"
-                            HorizontalAlignment="Left" Background="{Binding Text}" />
-
-                    <!-- 왼쪽 카드: 목록 -->
-                    <Border Grid.Row="1" Grid.Column="0" Background="{Binding Card}" CornerRadius="4" Padding="5">
-                        <StackPanel>
-                            <Border Height="3" CornerRadius="1.5" Margin="0,0,8,6" Background="{Binding Text}" />
-                            <Border Height="3" CornerRadius="1.5" Margin="0,0,0,4" Background="{Binding Subtle}" />
-                            <Border Height="3" CornerRadius="1.5" Margin="0,0,0,4" Background="{Binding Subtle}" />
-                            <Border Height="3" CornerRadius="1.5" Margin="0,0,0,4" Background="{Binding Subtle}" />
+                    <!-- 상단 바 -->
+                    <Border Grid.Row="0" CornerRadius="6,6,0,0"
+                            Background="{Binding DataContext.AccentBrush, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <StackPanel Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center">
+                            <Ellipse Width="5" Height="5" Fill="#5FD068" Margin="0,0,3,0" />
+                            <Border Width="26" Height="3" CornerRadius="1.5" Background="White" />
                         </StackPanel>
                     </Border>
 
-                    <!-- 오른쪽 카드: 내용 + 강조색 버튼 -->
-                    <Border Grid.Row="1" Grid.Column="2" Background="{Binding Card}" CornerRadius="4" Padding="5">
-                        <DockPanel>
-                            <Border DockPanel.Dock="Bottom" Height="10" CornerRadius="3"
-                                    Background="{Binding DataContext.AccentBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+                    <Grid Grid.Row="1" Margin="5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="30" />
+                            <ColumnDefinition Width="4" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="4" />
+                            <ColumnDefinition Width="34" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="4" />
+                            <RowDefinition Height="16" />
+                        </Grid.RowDefinitions>
+
+                        <!-- 환자 정보 -->
+                        <Border Grid.Column="0" Grid.RowSpan="3" Background="{Binding Card}" CornerRadius="3" Padding="3">
                             <StackPanel>
-                                <Border Height="3" CornerRadius="1.5" Margin="0,0,30,6" Background="{Binding Text}" />
-                                <Border Height="3" CornerRadius="1.5" Margin="0,0,0,4" Background="{Binding Subtle}" />
-                                <Border Height="3" CornerRadius="1.5" Margin="0,0,16,4" Background="{Binding Subtle}" />
-                                <Border Width="22" Height="6" CornerRadius="1.5" HorizontalAlignment="Right"
-                                        Background="{Binding DataContext.AccentBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                <Border Height="3" CornerRadius="1" Margin="0,0,8,4" Background="{Binding Text}" />
+                                <Border Height="5" CornerRadius="1" Margin="0,0,0,3" Background="{Binding Subtle}" />
+                                <Border Height="5" CornerRadius="1" Margin="0,0,0,3" Background="{Binding Subtle}" />
+                                <Border Height="5" CornerRadius="1" Margin="0,0,0,3" Background="{Binding Subtle}" />
+                                <Border Height="5" CornerRadius="1" Background="{Binding Subtle}" />
                             </StackPanel>
-                        </DockPanel>
-                    </Border>
+                        </Border>
+
+                        <!-- 처방내역 -->
+                        <Border Grid.Column="2" Background="{Binding Card}" CornerRadius="3" Padding="4">
+                            <StackPanel>
+                                <Border Height="3" CornerRadius="1" Margin="0,0,30,5" Background="{Binding Text}" />
+                                <Border Height="3" CornerRadius="1" Margin="0,0,0,4" Background="{Binding Subtle}" />
+                                <Border Height="3" CornerRadius="1" Margin="0,0,10,4" Background="{Binding Subtle}" />
+                                <Border Height="3" CornerRadius="1" Margin="0,0,0,4" Background="{Binding Subtle}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 약속처방 (재고 배지) -->
+                        <Border Grid.Column="4" Background="{Binding Card}" CornerRadius="3" Padding="3">
+                            <StackPanel>
+                                <Border Height="3" CornerRadius="1" Margin="0,0,10,5" Background="{Binding Text}" />
+                                <Border Height="3" CornerRadius="1.5" Margin="14,0,0,4" Background="#40C057" />
+                                <Border Height="3" CornerRadius="1.5" Margin="14,0,0,4" Background="#F59F00" />
+                                <Border Height="3" CornerRadius="1.5" Margin="14,0,0,0" Background="#E5484D" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 수납 정보 + 수납 버튼 -->
+                        <Border Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="2" Background="{Binding Card}" CornerRadius="3" Padding="4,0">
+                            <Grid VerticalAlignment="Center">
+                                <Border Height="3" Width="40" CornerRadius="1" HorizontalAlignment="Left" Background="{Binding Subtle}" />
+                                <Border Height="8" Width="22" CornerRadius="2" HorizontalAlignment="Right"
+                                        Background="{Binding DataContext.AccentBrush, RelativeSource={RelativeSource AncestorType=Window}}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Grid>
             </Border>
         </DataTemplate>
     </ui:FluentWindow.Resources>
 
     <StackPanel>
-        <ui:TitleBar Title="환경설정" ShowMinimize="False" ShowMaximize="False" />
+        <ui:TitleBar Title="환경설정" Style="{StaticResource SubTitleBar}" ShowMinimize="False" ShowMaximize="False" />
 
-        <StackPanel Margin="24,8,24,24">
-            <ui:TextBlock Text="환경설정" FontTypography="Subtitle" Margin="0,0,0,16" />
+        <StackPanel Margin="24,16,24,24">
 
             <!-- ===== 밝기 모드 ===== -->
             <ui:Card Padding="16" Margin="0,0,0,12">
@@ -116,7 +145,7 @@
                         <ui:SymbolIcon Symbol="DarkTheme24" FontSize="20" Margin="0,0,8,0" />
                         <ui:TextBlock Text="테마" FontTypography="BodyStrong" VerticalAlignment="Center" />
                     </StackPanel>
-                    <ui:TextBlock Text="화면의 밝기 모드를 선택합니다. 시스템 설정은 Windows 설정을 따릅니다."
+                    <ui:TextBlock Text="화면의 밝기 모드를 선택합니다. 기본 테마는 메인화면 시안(라이트 + 블루)이며, 시스템 설정은 Windows 설정을 따릅니다."
                                TextWrapping="Wrap" Margin="0,0,0,12"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
@@ -195,11 +224,16 @@
                 </StackPanel>
             </ui:Card>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Grid Margin="0,16,0,0">
+            <ui:Button x:Name="BtnResetTheme" Content="기본 테마로" Icon="{ui:SymbolIcon ArrowReset24}"
+                       ToolTip="메인화면 시안(라이트 + 블루)으로 되돌립니다. 적용을 눌러야 반영됩니다."
+                       Command="{Binding ResetToDefaultCommand}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button x:Name="BtnApply" Content="적용" Icon="{ui:SymbolIcon Checkmark24}" Appearance="Primary"
                            MinWidth="96" Margin="0,0,8,0" Click="Apply_Click" />
                 <ui:Button Content="닫기" MinWidth="96" Click="Close_Click" />
             </StackPanel>
+            </Grid>
         </StackPanel>
     </StackPanel>
 </ui:FluentWindow>

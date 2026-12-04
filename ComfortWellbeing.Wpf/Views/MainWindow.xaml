@@ -5,36 +5,69 @@
                  xmlns:views="clr-namespace:ComfortWellbeing.Desktop.Views"
                  Title="ComfortWellbeing"
                  Width="1440" Height="900"
-                 MinWidth="1100" MinHeight="700"
+                 MinWidth="1200" MinHeight="720"
                  WindowStartupLocation="CenterScreen"
                  WindowState="Maximized"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
                  WindowCornerPreference="Round">
-    <Grid>
+    <Grid Background="{DynamicResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="척편한웰빙" />
+        <!-- ===== 파란 상단 바: 창 제목 줄 + 로고 / 메뉴 버튼 (강조색 그라데이션) ===== -->
+        <Border Grid.Row="0" Background="{DynamicResource HeaderBarBrush}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-        <!-- 상단 메뉴 (기존 MenuStrip: 메인업무 / 코드관리) -->
-        <Grid Grid.Row="1" Margin="16,4,16,8">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <ui:Button x:Name="BtnHerbCode"
-                           Content="코드관리"
-                           Icon="{ui:SymbolIcon Database24}"
-                           Margin="0,0,8,0"
-                           Click="OpenHerbCode_Click" />
-                <ui:Button x:Name="BtnSettings"
-                           Content="환경설정"
-                           Icon="{ui:SymbolIcon Settings24}"
-                           Click="OpenSettings_Click" />
-            </StackPanel>
-        </Grid>
+                <ui:TitleBar Grid.Row="0" Title="" Foreground="White" ButtonsForeground="White" />
 
-        <views:HerbMainView Grid.Row="2" Margin="16,0,16,16" />
+                <Grid Grid.Row="1" Margin="22,0,20,14">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- 로고: 잎사귀 -->
+                        <Viewbox Width="36" Height="36" Margin="0,0,10,0">
+                            <Canvas Width="40" Height="40">
+                                <Path Data="M6,34 C6,16 18,6 36,5 C36,25 26,35 8,34 Z" Fill="#5FD068" />
+                                <Path Data="M8,32 C16,22 24,15 32,10" Stroke="#2E8B3A" StrokeThickness="2.5" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="척편한 웰빙" Foreground="White" FontSize="24" FontWeight="ExtraBold"
+                                   VerticalAlignment="Center" Margin="0,0,16,0" />
+                        <TextBlock Text="영양제 구매관리" Foreground="#D9FFFFFF" FontSize="14" VerticalAlignment="Center" />
+                        <Border Width="1" Height="14" Background="#80FFFFFF" Margin="12,0" VerticalAlignment="Center" />
+                        <TextBlock Text="수납" Foreground="#D9FFFFFF" FontSize="14" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- 상단 메뉴 (기존 MenuStrip: 메인업무 / 코드관리) -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <ui:Button x:Name="BtnInWarh" Style="{StaticResource HeaderButton}"
+                                   Content="입고관리" Icon="{ui:SymbolIcon BoxArrowLeft24}"
+                                   Click="OpenInWarh_Click" />
+                        <ui:Button x:Name="BtnStock" Style="{StaticResource HeaderButton}"
+                                   Content="재고관리" Icon="{ui:SymbolIcon BoxCheckmark24}"
+                                   Click="OpenStock_Click" />
+                        <ui:Button x:Name="BtnIncome" Style="{StaticResource HeaderButton}"
+                                   Content="수입집계표" Icon="{ui:SymbolIcon DataBarVertical24}"
+                                   Click="OpenIncome_Click" />
+                        <ui:Button x:Name="BtnHerbCode" Style="{StaticResource HeaderButton}"
+                                   Content="코드관리" Icon="{ui:SymbolIcon Database24}"
+                                   Click="OpenHerbCode_Click" />
+                        <ui:Button x:Name="BtnMinusRate" Style="{StaticResource HeaderButton}"
+                                   Content="감액율관리" Icon="{ui:SymbolIcon Tag24}"
+                                   Click="OpenMinusRate_Click" />
+                        <ui:Button x:Name="BtnSettings" Style="{StaticResource HeaderButton}"
+                                   Content="환경설정" Icon="{ui:SymbolIcon Settings24}"
+                                   Click="OpenSettings_Click" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <views:HerbMainView x:Name="MainView" Grid.Row="1" Margin="16,14,16,16" />
     </Grid>
 </ui:FluentWindow>
