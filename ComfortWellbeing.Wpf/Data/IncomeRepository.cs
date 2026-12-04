@@ -57,8 +57,16 @@ public class IncomeRepository
     }
 
     /// <summary>환자별: 수납일자·처방명 순</summary>
+    /// <summary>
+    /// 환자별: 취소된 영수는 원 영수와 취소분(음수 복사)을 상계해 둘 다 제외한다.
+    /// 수납취소 시 원 영수·취소분 영수 모두 wb_aarcp.StsCls = '1' 이 되므로 그 영수번호의 처방을 뺀다.
+    /// (취소일이 다른 날이거나 조회기간 밖이어도 원 영수가 남아 보이지 않도록)
+    /// </summary>
     public Task<List<IncomeRow>> FindByPatientAsync(string from, string to, string ptNo)
-        => FindDetailAsync("AND a.PtNo = @P", "a.RcpDate, HerbNm, a.HerbCd", ("@F", from), ("@T", to), ("@P", ptNo));
+        => FindDetailAsync("""
+            AND a.PtNo = @P
+                           AND NOT EXISTS (SELECT 1 FROM pam.wb_aarcp r WHERE r.RcpNo = a.RcpNo AND r.StsCls <> '0')
+            """, "a.RcpDate, HerbNm, a.HerbCd", ("@F", from), ("@T", to), ("@P", ptNo));
 
     private static Task<List<IncomeRow>> FindDetailAsync(string filter, string orderBy, params (string, object?)[] parameters)
     {
