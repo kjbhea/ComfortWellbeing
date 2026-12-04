@@ -33,6 +33,21 @@ public class HerbCodeRepository
         });
     }
 
+    /// <summary>
+    /// 모든 코드의 약병 색을 약병 아이콘 캐시(HerbBottles)에 등록한다.
+    /// 종료된 코드도 포함 (구매내역·수입집계표에 지난 코드가 나올 수 있으므로).
+    /// </summary>
+    public async Task LoadBottleColorsAsync()
+    {
+        var rows = await Db.QueryAsync("""
+            SELECT HerbCd, MAX(BottleColor) BottleColor
+              FROM pam.wb_bherbcd
+             GROUP BY HerbCd
+            """, r => (Code: r.Str("HerbCd"), Color: r.Str("BottleColor")));
+
+        foreach (var (code, color) in rows) HerbBottles.Set(code, color);
+    }
+
     /// <summary>약속처방: 기준일자에 유효한(AplFrDate ~ AplToDate) 코드 목록</summary>
     public Task<List<SetCode>> FindValidListAsync(DateTime date)
     {

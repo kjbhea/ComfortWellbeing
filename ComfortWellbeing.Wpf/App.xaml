@@ -248,6 +248,32 @@
                 </Border>
             </DataTemplate>
 
+            <!-- 작은 영양제 병 아이콘 (구매내역·수입집계표 처방코드 앞, 행 높이를 늘리지 않게) -->
+            <DataTemplate x:Key="HerbIconSmall">
+                <Border Width="24" Height="24" CornerRadius="6" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Background="{Binding HerbCd, Converter={StaticResource HerbColor}, ConverterParameter=bg}">
+                    <Viewbox Width="11" Height="15">
+                        <Canvas Width="16" Height="22">
+                            <Rectangle Canvas.Left="4" Canvas.Top="0" Width="8" Height="4" RadiusX="1.5" RadiusY="1.5"
+                                       Fill="{Binding HerbCd, Converter={StaticResource HerbColor}, ConverterParameter=cap}" />
+                            <Rectangle Canvas.Left="1" Canvas.Top="4.5" Width="14" Height="17" RadiusX="3.5" RadiusY="3.5"
+                                       Fill="{Binding HerbCd, Converter={StaticResource HerbColor}, ConverterParameter=body}" />
+                            <Rectangle Canvas.Left="1" Canvas.Top="10" Width="14" Height="6"
+                                       Fill="{Binding HerbCd, Converter={StaticResource HerbColor}, ConverterParameter=label}" />
+                        </Canvas>
+                    </Viewbox>
+                </Border>
+            </DataTemplate>
+
+            <!-- 약병 아이콘 + 처방코드 한 칸 (구매내역 피벗의 처방코드 열) -->
+            <DataTemplate x:Key="HerbIconCode">
+                <StackPanel Orientation="Horizontal" Margin="6,0">
+                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource HerbIconSmall}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding HerbCd}" Margin="8,0,0,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </StackPanel>
+            </DataTemplate>
+
             <!-- 약병 색 항목 아이콘 (DataContext 가 BottleOption: 코드관리 약병 색 콤보박스) -->
             <DataTemplate x:Key="BottleIcon">
                 <Border Width="30" Height="30" CornerRadius="8"

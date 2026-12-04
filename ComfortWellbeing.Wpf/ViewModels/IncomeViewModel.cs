@@ -37,6 +37,7 @@ public partial class IncomeViewModel : ViewModelBase
     {
         await RunAsync(async () =>
         {
+            await new HerbCodeRepository().LoadBottleColorsAsync(); // 처방코드 앞 약병 아이콘
             foreach (var c in await _repo.FindCodesAsync())
             {
                 c.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CodeOption.IsChecked)) OnPropertyChanged(nameof(CodeSummary)); };
@@ -271,8 +272,8 @@ public partial class IncomeViewModel : ViewModelBase
 
     private static readonly ReportColumn[] PeriodColumns =
     {
-        new("영양제코드", r => ((IncomeRow)r).HerbCd, 100),
-        new("영양제명칭", r => ((IncomeRow)r).HerbNm, 230),
+        new("처방코드", r => ((IncomeRow)r).HerbCd, 100),
+        new("처방명", r => ((IncomeRow)r).HerbNm, 230),
         new("제조사", r => ((IncomeRow)r).Company, 150),
         new("단가", r => ((IncomeRow)r).BasAmt, 90, IsNumber: true),
         new("판매수량", r => ((IncomeRow)r).Qty, 90, IsNumber: true, Sum: true),
@@ -281,8 +282,8 @@ public partial class IncomeViewModel : ViewModelBase
 
     private static readonly ReportColumn[] DetailColumns =
     {
-        new("영양제코드", r => ((IncomeRow)r).HerbCd, 90),
-        new("영양제명칭", r => ((IncomeRow)r).HerbNm, 190),
+        new("처방코드", r => ((IncomeRow)r).HerbCd, 90),
+        new("처방명", r => ((IncomeRow)r).HerbNm, 190),
         new("제조사", r => ((IncomeRow)r).Company, 130),
         new("환자번호", r => ((IncomeRow)r).PtNo, 90),
         new("환자이름", r => ((IncomeRow)r).PtNm, 90),

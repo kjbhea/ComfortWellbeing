@@ -216,6 +216,20 @@ public partial class HerbMainView : UserControl
         if (sender is not System.Windows.Controls.DataGrid { ItemsSource: DataView view }) return;
 
         var column = view.Table!.Columns[e.PropertyName];
+        if (e.PropertyName == nameof(PurchaseQty.HerbCd))
+        {
+            // 처방코드: 약병 아이콘 + 코드
+            e.Column = new DataGridTemplateColumn
+            {
+                Header = column?.Caption ?? e.PropertyName,
+                CellTemplate = (DataTemplate)FindResource("HerbIconCode"),
+                SortMemberPath = e.PropertyName,
+                IsReadOnly = true,
+                Width = 130,
+            };
+            return;
+        }
+
         e.Column.Header = column?.Caption ?? e.PropertyName;
         e.Column.IsReadOnly = true;
 
@@ -229,11 +243,6 @@ public partial class HerbMainView : UserControl
             text.ElementStyle = (Style)FindResource("RightCell");
             text.HeaderStyle = (Style)FindResource("RightHeader");
             text.Width = 110;
-        }
-        else if (e.PropertyName == nameof(PurchaseQty.HerbCd))
-        {
-            text.ElementStyle = (Style)FindResource("CenterCell");
-            text.Width = 100;
         }
         else
         {

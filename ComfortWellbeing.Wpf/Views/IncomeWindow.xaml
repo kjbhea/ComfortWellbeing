@@ -58,8 +58,9 @@
                         </StackPanel>
                         <ui:DataGrid x:Name="PeriodGrid" Style="{StaticResource ListGrid}" ItemsSource="{Binding PeriodRows}">
                             <ui:DataGrid.Columns>
-                                <DataGridTextColumn Header="영양제코드" Width="120" Binding="{Binding HerbCd}" ElementStyle="{StaticResource CenterCell}" />
-                                <DataGridTextColumn Header="영양제명칭" Width="*" Binding="{Binding HerbNm}" />
+                                <DataGridTemplateColumn Header="" Width="40" CellTemplate="{StaticResource HerbIconSmall}" />
+                                <DataGridTextColumn Header="처방코드" Width="100" Binding="{Binding HerbCd}" ElementStyle="{StaticResource CenterCell}" />
+                                <DataGridTextColumn Header="처방명" Width="*" Binding="{Binding HerbNm}" />
                                 <DataGridTextColumn Header="제조사" Width="180" Binding="{Binding Company}" />
                                 <DataGridTextColumn Header="단가" Width="110" Binding="{Binding BasAmt, StringFormat=N0}"
                                                     ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
@@ -123,8 +124,9 @@
                         </StackPanel>
                         <ui:DataGrid x:Name="CodeGrid" Style="{StaticResource ListGrid}" ItemsSource="{Binding CodeRows}">
                             <ui:DataGrid.Columns>
-                                <DataGridTextColumn Header="영양제코드" Width="110" Binding="{Binding HerbCd}" ElementStyle="{StaticResource CenterCell}" />
-                                <DataGridTextColumn Header="영양제명칭" Width="*" Binding="{Binding HerbNm}" />
+                                <DataGridTemplateColumn Header="" Width="40" CellTemplate="{StaticResource HerbIconSmall}" />
+                                <DataGridTextColumn Header="처방코드" Width="100" Binding="{Binding HerbCd}" ElementStyle="{StaticResource CenterCell}" />
+                                <DataGridTextColumn Header="처방명" Width="*" Binding="{Binding HerbNm}" />
                                 <DataGridTextColumn Header="제조사" Width="140" Binding="{Binding Company}" />
                                 <DataGridTextColumn Header="환자번호" Width="100" Binding="{Binding PtNo}" ElementStyle="{StaticResource CenterCell}" />
                                 <DataGridTextColumn Header="환자이름" Width="100" Binding="{Binding PtNm}" ElementStyle="{StaticResource CenterCell}" />
@@ -171,8 +173,9 @@
                         </StackPanel>
                         <ui:DataGrid x:Name="PatientGrid" Style="{StaticResource ListGrid}" ItemsSource="{Binding PatientRows}">
                             <ui:DataGrid.Columns>
-                                <DataGridTextColumn Header="영양제코드" Width="110" Binding="{Binding HerbCd}" ElementStyle="{StaticResource CenterCell}" />
-                                <DataGridTextColumn Header="영양제명칭" Width="*" Binding="{Binding HerbNm}" />
+                                <DataGridTemplateColumn Header="" Width="40" CellTemplate="{StaticResource HerbIconSmall}" />
+                                <DataGridTextColumn Header="처방코드" Width="100" Binding="{Binding HerbCd}" ElementStyle="{StaticResource CenterCell}" />
+                                <DataGridTextColumn Header="처방명" Width="*" Binding="{Binding HerbNm}" />
                                 <DataGridTextColumn Header="제조사" Width="140" Binding="{Binding Company}" />
                                 <DataGridTextColumn Header="환자번호" Width="100" Binding="{Binding PtNo}" ElementStyle="{StaticResource CenterCell}" />
                                 <DataGridTextColumn Header="환자이름" Width="100" Binding="{Binding PtNm}" ElementStyle="{StaticResource CenterCell}" />
