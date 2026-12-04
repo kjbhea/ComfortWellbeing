@@ -36,7 +36,7 @@ public partial class HerbMainView : UserControl
         if (DesignerProperties.GetIsInDesignMode(this)) return;
 
         PtNoBox.Focus();
-        await _vm.LoadSetCodesCommand.ExecuteAsync(null);
+        await _vm.InitializeAsync();
     }
 
     /// <summary>그리드에 "코드조회" 컨텍스트 메뉴를 붙인다. 처방코드가 있는 행 위에서만 열린다.</summary>

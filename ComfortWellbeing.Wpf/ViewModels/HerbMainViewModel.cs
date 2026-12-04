@@ -25,6 +25,14 @@ public partial class HerbMainViewModel : ViewModelBase
     private readonly ReceiptRepository _receiptRepo = new();
     private readonly HerbCodeRepository _herbRepo = new();
     private readonly PatientMemoRepository _memoRepo = new();
+    private readonly StockRepository _stockRepo = new();
+
+    /// <summary>프로그램 시작 시 1회: 일일재고집계 후 약속처방 조회</summary>
+    public async Task InitializeAsync()
+    {
+        await RunAsync(_stockRepo.EnsureDailyStockAsync);
+        await LoadSetCodesCommand.ExecuteAsync(null);
+    }
 
     public HerbMainViewModel()
     {
