@@ -25,6 +25,9 @@ public partial class HerbCodeViewModel : ViewModelBase
     /// <summary>코드조회 모드: 목록·편집 없이 한 코드의 내용만 보여준다.</summary>
     public bool IsLookup => _lookupHerbCd is not null;
 
+    /// <summary>저장/삭제가 있었는지 (메인화면 약속처방 새로고침)</summary>
+    public bool Changed { get; private set; }
+
     /// <summary>신규 후 코드 입력란으로 포커스</summary>
     public event Action? FocusCodeRequested;
 
@@ -34,6 +37,7 @@ public partial class HerbCodeViewModel : ViewModelBase
         Codes.Clear();
         foreach (var c in await _repo.FindLatestListAsync())
         {
+            HerbImages.Set(c.HerbCd, c.BottleImg);
             Codes.Add(c);
         }
     });
@@ -115,6 +119,7 @@ public partial class HerbCodeViewModel : ViewModelBase
         var ok = await RunAsync(() => _repo.SaveAsync(c));
         if (!ok) return;
 
+        Changed = true;
         await Dialog.InfoAsync("저장 완료");
         New();
         await SearchAsync();
@@ -135,10 +140,28 @@ public partial class HerbCodeViewModel : ViewModelBase
         var ok = await RunAsync(() => _repo.DeleteAsync(c.HerbCd, c.AplDate));
         if (!ok) return;
 
+        Changed = true;
         await Dialog.InfoAsync("삭제 완료");
         New();
         await SearchAsync();
     }
+
+    /// <summary>약병 이미지 파일을 골라 넣는다 (파일 선택은 View)</summary>
+    public async Task SetBottleImageAsync(string path)
+    {
+        try
+        {
+            Current.BottleImg = HerbImages.FromFile(path);
+        }
+        catch (Exception ex)
+        {
+            await Dialog.ErrorAsync($"이미지를 읽을 수 없습니다.\n\n{ex.Message}");
+        }
+    }
+
+    /// <summary>약병 이미지 지우기 → 기본 병 그림 (저장해야 반영)</summary>
+    [RelayCommand]
+    private void ClearBottleImage() => Current.BottleImg = null;
 
     private static bool IsYmd(string s)
         => DateTime.TryParseExact(s, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);

@@ -402,6 +402,7 @@ public partial class HerbMainViewModel : ViewModelBase
         SetCodes.Clear();
         foreach (var c in codes)
         {
+            HerbImages.Set(c.HerbCd, c.BottleImg); // 병 아이콘이 행을 그릴 때 찾는다
             c.StockCnt = stock.GetValueOrDefault(c.HerbCd);
             SetCodes.Add(c);
         }

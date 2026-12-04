@@ -70,6 +70,7 @@
 
             <!-- ================= 메인화면 시안 (DesignBrushes 색을 DynamicResource 로 참조) ================= -->
             <conv:HerbColorConverter x:Key="HerbColor" />
+            <conv:HerbImageConverter x:Key="HerbImage" />
 
             <!-- 카드 패널 -->
             <Style x:Key="Panel" TargetType="Border">
@@ -233,9 +234,9 @@
                 </Setter>
             </Style>
 
-            <!-- 영양제 병 아이콘 (DataContext 의 HerbCd 로 색 결정) -->
-            <DataTemplate x:Key="HerbIcon">
-                <Border Width="34" Height="34" CornerRadius="9" HorizontalAlignment="Center"
+            <!-- 기본 병 그림 (HerbCd 로 색 결정) -->
+            <DataTemplate x:Key="HerbDrawIcon">
+                <Border Width="34" Height="34" CornerRadius="9"
                         Background="{Binding HerbCd, Converter={StaticResource HerbColor}, ConverterParameter=bg}">
                     <Canvas Width="16" Height="22">
                         <Rectangle Canvas.Left="4" Canvas.Top="0" Width="8" Height="4" RadiusX="1.5" RadiusY="1.5"
@@ -246,6 +247,20 @@
                                    Fill="{Binding HerbCd, Converter={StaticResource HerbColor}, ConverterParameter=label}" />
                     </Canvas>
                 </Border>
+            </DataTemplate>
+
+            <!-- 영양제 병 아이콘: 코드관리에서 저장한 약병 이미지, 없으면 기본 병 그림 -->
+            <DataTemplate x:Key="HerbIcon">
+                <Grid Width="34" Height="34" HorizontalAlignment="Center">
+                    <Border CornerRadius="9" Background="White" BorderThickness="1"
+                            BorderBrush="{DynamicResource PanelBorderBrush}"
+                            Visibility="{Binding HerbCd, Converter={StaticResource HerbImage}, ConverterParameter=img}">
+                        <Image Source="{Binding HerbCd, Converter={StaticResource HerbImage}}" Margin="2"
+                               Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource HerbDrawIcon}"
+                                      Visibility="{Binding HerbCd, Converter={StaticResource HerbImage}, ConverterParameter=draw}" />
+                </Grid>
             </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>

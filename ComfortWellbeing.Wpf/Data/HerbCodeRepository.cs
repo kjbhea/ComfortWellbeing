@@ -9,14 +9,14 @@ public class HerbCodeRepository
     public Task<List<SetCode>> FindLatestListAsync()
     {
         const string sql = """
-            SELECT a.HerbCd, a.AplFrDate, a.AplToDate, a.HerbNm, a.Company, a.BasAmt
+            SELECT a.HerbCd, a.AplFrDate, a.AplToDate, a.HerbNm, a.Company, a.BasAmt, a.SortSeq, a.BottleImg
               FROM pam.wb_bherbcd a
              INNER JOIN (SELECT HerbCd, MAX(AplFrDate) AplFrDate
                            FROM pam.wb_bherbcd
                           GROUP BY HerbCd) b
                 ON a.HerbCd = b.HerbCd
                AND a.AplFrDate = b.AplFrDate
-             ORDER BY a.HerbCd
+             ORDER BY a.SortSeq IS NULL, a.SortSeq, a.HerbCd
             """;
 
         return Db.QueryAsync(sql, r => new SetCode
@@ -27,6 +27,8 @@ public class HerbCodeRepository
             HerbNm = r.Str("HerbNm"),
             Company = r.Str("Company"),
             BasAmt = r.Long("BasAmt"),
+            SortSeq = r.Long("SortSeq"),
+            BottleImg = r.Bytes("BottleImg"),
         });
     }
 
@@ -34,7 +36,7 @@ public class HerbCodeRepository
     public Task<List<SetCode>> FindValidListAsync(DateTime date)
     {
         const string sql = """
-            SELECT a.HerbCd, a.AplFrDate, a.AplToDate, a.HerbNm, a.Company, a.BasAmt
+            SELECT a.HerbCd, a.AplFrDate, a.AplToDate, a.HerbNm, a.Company, a.BasAmt, a.SortSeq, a.BottleImg
               FROM pam.wb_bherbcd a
              INNER JOIN (SELECT HerbCd, MAX(AplFrDate) AplFrDate
                            FROM pam.wb_bherbcd
@@ -42,7 +44,7 @@ public class HerbCodeRepository
                           GROUP BY HerbCd) b
                 ON a.HerbCd = b.HerbCd
                AND a.AplFrDate = b.AplFrDate
-             ORDER BY a.HerbCd
+             ORDER BY a.SortSeq IS NULL, a.SortSeq, a.HerbCd
             """;
 
         return Db.QueryAsync(sql, r => new SetCode
@@ -53,6 +55,8 @@ public class HerbCodeRepository
             HerbNm = r.Str("HerbNm"),
             Company = r.Str("Company"),
             BasAmt = r.Long("BasAmt"),
+            SortSeq = r.Long("SortSeq"),
+            BottleImg = r.Bytes("BottleImg"),
         }, ("@D", date.ToString("yyyyMMdd")));
     }
 
@@ -73,7 +77,7 @@ public class HerbCodeRepository
     {
         const string sql = """
             SELECT HerbCd, AplFrDate, AplToDate, HerbNm, BasAmt, Company,
-                   Ingredient, TotalQty, Qty, Cnt
+                   Ingredient, TotalQty, Qty, Cnt, SortSeq, BottleImg
               FROM pam.wb_bherbcd
              WHERE HerbCd = @HerbCd
                AND AplFrDate = @AplFrDate
@@ -92,6 +96,8 @@ public class HerbCodeRepository
             TotalQty = r.Long("TotalQty"),
             Qty = r.Long("Qty"),
             Cnt = r.Long("Cnt"),
+            SortSeq = r.Long("SortSeq"),
+            BottleImg = r.Bytes("BottleImg"),
         }, ("@HerbCd", herbCd), ("@AplFrDate", aplDate));
 
         return list.FirstOrDefault();
@@ -153,6 +159,16 @@ public class HerbCodeRepository
                 ("@Qty", p.Qty), ("@Cnt", p.Cnt), ("@Date", date), ("@Time", time),
                 ("@HerbCd", p.HerbCd), ("@AplDate", p.AplDate));
         }
+
+        // 정렬순번·약병 이미지는 코드 단위 값: 같은 코드의 모든 이력에 맞춘다 (0/없음 = NULL)
+        await Db.ExecuteAsync(conn, tx, """
+            UPDATE pam.wb_bherbcd
+               SET SortSeq = @SortSeq, BottleImg = @BottleImg
+             WHERE HerbCd = @HerbCd
+            """,
+            ("@SortSeq", p.SortSeq > 0 ? p.SortSeq : null),
+            ("@BottleImg", p.BottleImg is { Length: > 0 } ? p.BottleImg : null),
+            ("@HerbCd", p.HerbCd));
 
         await tx.CommitAsync();
     }

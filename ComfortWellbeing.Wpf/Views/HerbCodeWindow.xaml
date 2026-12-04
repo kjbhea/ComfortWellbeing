@@ -36,7 +36,7 @@
 
         <Grid Grid.Row="1" Margin="16,12,16,12">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="ListColumn" Width="460" />
+                <ColumnDefinition x:Name="ListColumn" Width="520" />
                 <ColumnDefinition x:Name="GapColumn" Width="12" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -49,10 +49,13 @@
                               ItemsSource="{Binding Codes}"
                               SelectedItem="{Binding SelectedCode}">
                         <ui:DataGrid.Columns>
-                            <DataGridTextColumn Header="코드" Width="100" Binding="{Binding HerbCd}"
+                            <DataGridTemplateColumn Header="" Width="52" CellTemplate="{StaticResource HerbIcon}" />
+                            <DataGridTextColumn Header="순번" Width="56" Binding="{Binding SortText}"
+                                                ElementStyle="{StaticResource CenterCell}" />
+                            <DataGridTextColumn Header="코드" Width="90" Binding="{Binding HerbCd}"
                                                 ElementStyle="{StaticResource CenterCell}" />
                             <DataGridTextColumn Header="명칭" Width="*" Binding="{Binding HerbNm}" />
-                            <DataGridTextColumn Header="제조사" Width="140" Binding="{Binding Company}" />
+                            <DataGridTextColumn Header="제조사" Width="120" Binding="{Binding Company}" />
                         </ui:DataGrid.Columns>
                     </ui:DataGrid>
                 </DockPanel>
@@ -85,6 +88,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
@@ -144,10 +148,39 @@
                                       Minimum="0" Maximum="99999" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
                                       Value="{Binding Current.Cnt, Converter={StaticResource LongToDouble}}" />
 
+                        <!-- 정렬순번 / 약병 이미지 (코드 단위: 같은 코드의 모든 적용일자에 저장) -->
+                        <ui:TextBlock Grid.Row="5" Grid.Column="0" Text="정렬순번" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Top" Margin="0,8,8,12" />
+                        <ui:NumberBox x:Name="SortSeqBox" Grid.Row="5" Grid.Column="1" Margin="0,0,0,12" VerticalAlignment="Top"
+                                      Minimum="0" Maximum="9999" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
+                                      PlaceholderText="0 = 지정 안 함 (맨 뒤)"
+                                      ToolTip="약속처방·수입집계표 정렬 순서 (작은 번호가 먼저, 0 은 맨 뒤)"
+                                      Value="{Binding Current.SortSeq, Converter={StaticResource LongToDouble}}" />
+                        <ui:TextBlock Grid.Row="5" Grid.Column="3" Text="약병 이미지" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Top" Margin="0,8,8,12" />
+                        <StackPanel Grid.Row="5" Grid.Column="4" Orientation="Horizontal" Margin="0,0,0,12">
+                            <Border Width="64" Height="64" CornerRadius="10" BorderThickness="1"
+                                    BorderBrush="{DynamicResource PanelBorderBrush}" Background="{DynamicResource FieldBrush}">
+                                <Grid>
+                                    <ContentPresenter Content="{Binding Current}" ContentTemplate="{StaticResource HerbDrawIcon}"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Border x:Name="BottlePreview" CornerRadius="9" Background="White"
+                                            Visibility="{Binding Current.HasBottleImg, Converter={StaticResource BoolToVis}}">
+                                        <Image Source="{Binding Current.BottleImage}" Margin="3" Stretch="Uniform"
+                                               RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <StackPanel x:Name="ImageButtons" Margin="10,0,0,0" VerticalAlignment="Center">
+                                <ui:Button x:Name="BtnPickImage" Content="이미지 선택" Icon="{ui:SymbolIcon Image24}" MinWidth="120"
+                                           Click="PickImage_Click" />
+                                <ui:Button x:Name="BtnClearImage" Content="기본 이미지" Icon="{ui:SymbolIcon ArrowUndo24}" MinWidth="120" Margin="0,6,0,0"
+                                           Command="{Binding ClearBottleImageCommand}" IsEnabled="{Binding Current.HasBottleImg}" />
+                            </StackPanel>
+                        </StackPanel>
+
                         <!-- 성분 -->
-                        <ui:TextBlock Grid.Row="5" Grid.Column="0" Text="성분" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        <ui:TextBlock Grid.Row="6" Grid.Column="0" Text="성분" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                    VerticalAlignment="Top" Margin="0,8,8,0" />
-                        <ui:TextBox x:Name="IngredientBox" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="4"
+                        <ui:TextBox x:Name="IngredientBox" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="4"
                                     MinHeight="160" TextWrapping="Wrap" AcceptsReturn="True"
                                     VerticalContentAlignment="Top" VerticalAlignment="Stretch"
                                     views:TextBoxScroll.VerticalScrollBar="Auto"

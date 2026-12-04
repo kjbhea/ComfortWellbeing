@@ -152,38 +152,15 @@
                                                    Date="{Binding PatientTo, Mode=TwoWay}" />
 
                             <ui:TextBlock Text="환자" Style="{StaticResource OptLabel}" Margin="24,0,8,0" />
-                            <Grid>
-                                <ui:TextBox x:Name="PatientKeywordBox" Width="170" PlaceholderText="환자번호 / 이름"
-                                            Text="{Binding PatientKeyword, UpdateSourceTrigger=PropertyChanged}">
-                                    <ui:TextBox.InputBindings>
-                                        <KeyBinding Key="Return" Command="{Binding SearchPatientCommand}" />
-                                    </ui:TextBox.InputBindings>
-                                </ui:TextBox>
-                                <Popup x:Name="PatientPopup" IsOpen="{Binding IsPatientPopupOpen, Mode=TwoWay}" StaysOpen="False"
-                                       PlacementTarget="{Binding ElementName=PatientKeywordBox}" Placement="Bottom" VerticalOffset="4"
-                                       AllowsTransparency="True">
-                                    <Border Width="300" Padding="8" CornerRadius="10" BorderThickness="1"
-                                            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource PanelBorderBrush}">
-                                        <DockPanel>
-                                            <ui:TextBlock DockPanel.Dock="Top" Text="환자를 선택하세요" Margin="4,0,0,6"
-                                                          Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                            <ListBox x:Name="PatientList" ItemsSource="{Binding PatientResults}" MaxHeight="280"
-                                                     SelectedItem="{Binding SelectedPatient, Mode=TwoWay}">
-                                                <ListBox.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <StackPanel Orientation="Horizontal" AutomationProperties.Name="{Binding PtNo}">
-                                                            <TextBlock Text="{Binding PtNo}" Width="90" />
-                                                            <TextBlock Text="{Binding PtNm}" FontWeight="SemiBold" Width="90" />
-                                                            <TextBlock Text="{Binding Tel}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
-                                                        </StackPanel>
-                                                    </DataTemplate>
-                                                </ListBox.ItemTemplate>
-                                            </ListBox>
-                                        </DockPanel>
-                                    </Border>
-                                </Popup>
-                            </Grid>
+                            <ui:TextBox x:Name="PatientKeywordBox" Width="230" PlaceholderText="환자번호 / 이름 입력 후 Enter"
+                                        ToolTip="환자 찾기 (빈칸이면 환자 검색)"
+                                        Text="{Binding PatientKeyword, UpdateSourceTrigger=PropertyChanged}">
+                                <ui:TextBox.InputBindings>
+                                    <KeyBinding Key="Return" Command="{Binding SearchPatientCommand}" />
+                                </ui:TextBox.InputBindings>
+                            </ui:TextBox>
                             <ui:Button x:Name="BtnSearchPatient" Content="찾기" Icon="{ui:SymbolIcon PersonSearch24}" Margin="6,0,0,0"
+                                       ToolTip="환자 찾기 (빈칸이면 환자 검색)"
                                        Command="{Binding SearchPatientCommand}" />
                             <Border Margin="10,0,0,0" Padding="12,6" CornerRadius="8" VerticalAlignment="Center"
                                     Background="{DynamicResource AccentSoftBrush}">

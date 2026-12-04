@@ -102,6 +102,27 @@ public class HerbColorConverter : IValueConverter
         => throw new NotSupportedException();
 }
 
+/// <summary>
+/// 처방코드 → 코드관리에서 저장한 약병 이미지 (없으면 null).
+/// ConverterParameter=vis: 이미지가 있으면 Visible (img) / 기본 병 그림은 반대 (draw).
+/// </summary>
+public class HerbImageConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var image = Services.HerbImages.Get(value as string);
+        return parameter switch
+        {
+            "img" => image is null ? Visibility.Collapsed : Visibility.Visible,
+            "draw" => image is null ? Visibility.Visible : Visibility.Collapsed,
+            _ => image,
+        };
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
 /// <summary>값이 있으면 true (선택 항목이 있을 때만 버튼 활성화 등)</summary>
 public class NotNullConverter : IValueConverter
 {

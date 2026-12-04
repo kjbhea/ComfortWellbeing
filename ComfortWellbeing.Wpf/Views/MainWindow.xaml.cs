@@ -10,10 +10,11 @@ public partial class MainWindow : FluentWindow
         InitializeComponent();
     }
 
-    private void OpenHerbCode_Click(object sender, RoutedEventArgs e)
+    private async void OpenHerbCode_Click(object sender, RoutedEventArgs e)
     {
         var window = new HerbCodeWindow { Owner = this };
         window.ShowDialog();
+        if (window.Changed) await MainView.RefreshStockAsync(); // 약속처방 정렬·이미지 반영
     }
 
     private async void OpenInWarh_Click(object sender, RoutedEventArgs e)
