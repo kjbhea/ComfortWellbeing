@@ -38,7 +38,8 @@ public partial class InWarhWindow : FluentWindow
         if (await _vm.ConfirmDiscardAsync())
         {
             _closeConfirmed = true;
-            Close();
+            // 확인 창이 닫히는 도중이라 바로 Close() 하면 예외가 난다 → 확인 창이 다 닫힌 뒤에 닫는다
+            _ = Dispatcher.BeginInvoke(Close);
         }
     }
 }
