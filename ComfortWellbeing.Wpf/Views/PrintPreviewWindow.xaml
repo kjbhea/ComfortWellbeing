@@ -16,11 +16,10 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar x:Name="TitleBarControl" Grid.Row="0" Title="미리보기" ShowMinimize="False" />
+        <ui:TitleBar x:Name="TitleBarControl" Grid.Row="0" Title="미리보기" Style="{StaticResource SubTitleBar}" ShowMinimize="False" />
 
         <!-- 툴바 -->
-        <Grid Grid.Row="1" Margin="16,4,16,8">
-            <ui:TextBlock x:Name="HeaderText" Text="미리보기" FontTypography="Subtitle" VerticalAlignment="Center" />
+        <Grid Grid.Row="1" Margin="16,12,16,8">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button x:Name="BtnPrint" Content="인쇄" Icon="{ui:SymbolIcon Print24}" Appearance="Primary"
                            MinWidth="96" Margin="0,0,8,0" Click="Print_Click" />

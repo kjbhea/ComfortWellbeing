@@ -22,8 +22,7 @@ public partial class HerbCodeWindow : FluentWindow
     {
         _lookupHerbCd = herbCd;
         Title = "코드조회";
-        TitleBarControl.Title = "코드조회";
-        HeaderText.Text = $"영양제 코드조회 · {herbCd}";
+        TitleBarControl.Title = $"코드조회 · {herbCd}";
         EditButtons.Visibility = Visibility.Collapsed;
         ListCard.Visibility = Visibility.Collapsed;
         ListColumn.Width = new GridLength(0);

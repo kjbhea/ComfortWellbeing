@@ -21,11 +21,10 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="입고관리" ShowMinimize="False" />
+        <ui:TitleBar Grid.Row="0" Title="입고관리" Style="{StaticResource SubTitleBar}" ShowMinimize="False" />
 
         <!-- 툴바 -->
-        <Grid Grid.Row="1" Margin="16,4,16,8">
-            <ui:TextBlock Text="영양제 입고관리" FontTypography="Subtitle" VerticalAlignment="Center" />
+        <Grid Grid.Row="1" Margin="16,12,16,8">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button x:Name="BtnNew" Content="신규" Icon="{ui:SymbolIcon Add24}" Margin="0,0,8,0" Command="{Binding NewCommand}" />
                 <ui:Button x:Name="BtnSave" Content="저장" Icon="{ui:SymbolIcon Save24}" Margin="0,0,8,0" Appearance="Primary" Command="{Binding SaveCommand}" />

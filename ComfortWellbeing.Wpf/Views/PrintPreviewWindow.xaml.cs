@@ -18,7 +18,6 @@ public partial class PrintPreviewWindow : FluentWindow
 
         Title = title;
         TitleBarControl.Title = title;
-        HeaderText.Text = title;
         Viewer.Document = document;
         Loaded += (_, _) => Viewer.FitToWidth();
     }

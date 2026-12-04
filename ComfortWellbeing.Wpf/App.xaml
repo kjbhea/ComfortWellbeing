@@ -110,6 +110,15 @@
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
 
+            <!-- 서브 창 상단 바: 메인화면 파란 상단 바와 같은 색, 흰 글씨 제목 -->
+            <Style x:Key="SubTitleBar" TargetType="ui:TitleBar" BasedOn="{StaticResource {x:Type ui:TitleBar}}">
+                <Setter Property="Background" Value="{DynamicResource HeaderBarBrush}" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="ButtonsForeground" Value="White" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="Bold" />
+            </Style>
+
             <!-- 파란 상단 바 위 버튼 (반투명 흰색) -->
             <Style x:Key="HeaderButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
                 <Setter Property="Background" Value="#26FFFFFF" />

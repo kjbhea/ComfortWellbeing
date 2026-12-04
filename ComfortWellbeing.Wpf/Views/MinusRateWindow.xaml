@@ -21,11 +21,10 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="감액율관리" ShowMinimize="False" />
+        <ui:TitleBar Grid.Row="0" Title="감액율관리" Style="{StaticResource SubTitleBar}" ShowMinimize="False" />
 
         <!-- 툴바 -->
-        <Grid Grid.Row="1" Margin="16,4,16,8">
-            <ui:TextBlock Text="감액율관리" FontTypography="Subtitle" VerticalAlignment="Center" />
+        <Grid Grid.Row="1" Margin="16,12,16,8">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button x:Name="BtnAdd" Content="추가" Icon="{ui:SymbolIcon Add24}" Margin="0,0,8,0" Command="{Binding AddCommand}" />
                 <ui:Button x:Name="BtnDelete" Content="삭제" Icon="{ui:SymbolIcon Delete24}" Margin="0,0,8,0" Appearance="Danger" Command="{Binding DeleteCommand}" />

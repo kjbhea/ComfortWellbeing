@@ -134,10 +134,9 @@
     </ui:FluentWindow.Resources>
 
     <StackPanel>
-        <ui:TitleBar Title="환경설정" ShowMinimize="False" ShowMaximize="False" />
+        <ui:TitleBar Title="환경설정" Style="{StaticResource SubTitleBar}" ShowMinimize="False" ShowMaximize="False" />
 
-        <StackPanel Margin="24,8,24,24">
-            <ui:TextBlock Text="환경설정" FontTypography="Subtitle" Margin="0,0,0,16" />
+        <StackPanel Margin="24,16,24,24">
 
             <!-- ===== 밝기 모드 ===== -->
             <ui:Card Padding="16" Margin="0,0,0,12">
