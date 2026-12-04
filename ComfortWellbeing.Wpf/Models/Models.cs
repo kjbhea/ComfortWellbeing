@@ -71,6 +71,28 @@ public class SetCode
     public long StockCnt { get; init; }
 }
 
+/// <summary>입고관리: 저장된 입고일자 (pam.wb_inwarh 일자별 합계)</summary>
+public class InWarhDate
+{
+    public string AplDate { get; init; } = string.Empty;
+    public long ItemCnt { get; init; }
+    public long TotalQty { get; init; }
+}
+
+/// <summary>입고관리: 일자별 영양제 입고수량 입력 행</summary>
+public partial class InWarhItem : ObservableObject
+{
+    public string HerbCd { get; init; } = string.Empty;
+    public string HerbNm { get; init; } = string.Empty;
+
+    [ObservableProperty] private long _qty;
+
+    partial void OnQtyChanged(long value)
+    {
+        if (value < 0) Qty = 0; // 입고수량은 0 이상
+    }
+}
+
 /// <summary>영양제 코드 (pam.wb_bherbcd) 편집용</summary>
 public partial class HerbCode : ObservableObject
 {

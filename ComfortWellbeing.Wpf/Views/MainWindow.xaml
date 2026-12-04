@@ -28,6 +28,11 @@
                            Icon="{ui:SymbolIcon Database24}"
                            Margin="0,0,8,0"
                            Click="OpenHerbCode_Click" />
+                <ui:Button x:Name="BtnInWarh"
+                           Content="입고관리"
+                           Icon="{ui:SymbolIcon BoxArrowLeft24}"
+                           Margin="0,0,8,0"
+                           Click="OpenInWarh_Click" />
                 <ui:Button x:Name="BtnSettings"
                            Content="환경설정"
                            Icon="{ui:SymbolIcon Settings24}"
@@ -35,6 +40,6 @@
             </StackPanel>
         </Grid>
 
-        <views:HerbMainView Grid.Row="2" Margin="16,0,16,16" />
+        <views:HerbMainView x:Name="MainView" Grid.Row="2" Margin="16,0,16,16" />
     </Grid>
 </ui:FluentWindow>

@@ -39,6 +39,9 @@ public partial class HerbMainView : UserControl
         await _vm.InitializeAsync();
     }
 
+    /// <summary>약속처방 재고를 다시 불러온다 (입고관리 후)</summary>
+    public Task RefreshStockAsync() => _vm.LoadSetCodesCommand.ExecuteAsync(null);
+
     /// <summary>그리드에 "코드조회" 컨텍스트 메뉴를 붙인다. 처방코드가 있는 행 위에서만 열린다.</summary>
     private void AttachCodeLookupMenu(System.Windows.Controls.DataGrid grid)
     {
