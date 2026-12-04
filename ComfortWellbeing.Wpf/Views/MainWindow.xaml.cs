@@ -25,6 +25,9 @@ public partial class MainWindow : FluentWindow
         if (window.StockChanged) await MainView.RefreshStockAsync();
     }
 
+    private void OpenIncome_Click(object sender, RoutedEventArgs e)
+        => new IncomeWindow { Owner = this }.ShowDialog();
+
     private async void OpenStock_Click(object sender, RoutedEventArgs e)
     {
         var window = new StockDailyWindow { Owner = this };

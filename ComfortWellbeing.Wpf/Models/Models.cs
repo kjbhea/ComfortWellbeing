@@ -219,3 +219,37 @@ public partial class StockItem : ObservableObject
         if (!_initializing && value < 0) StockCnt = 0; // 사용자가 입력하는 재고수량은 0 이상
     }
 }
+
+/// <summary>수입집계표 행 (탭마다 쓰는 열이 다르다)</summary>
+public sealed class IncomeRow
+{
+    public string HerbCd { get; init; } = string.Empty;
+    public string HerbNm { get; init; } = string.Empty;
+    public string Company { get; init; } = string.Empty;
+    public long BasAmt { get; init; }
+    public string PtNo { get; init; } = string.Empty;
+    public string PtNm { get; init; } = string.Empty;
+    public string RcpDate { get; init; } = string.Empty;
+    public long Qty { get; init; }
+    public long Amt { get; init; }
+}
+
+/// <summary>수입집계표 코드별 조회의 처방코드 선택 항목</summary>
+public partial class CodeOption : ObservableObject
+{
+    public string HerbCd { get; init; } = string.Empty;
+    public string HerbNm { get; init; } = string.Empty;
+
+    [ObservableProperty] private bool _isChecked;
+
+    public string Display => $"{HerbCd}  {HerbNm}";
+}
+
+/// <summary>수입집계표 환자별 조회의 환자 검색 결과</summary>
+public sealed class PatientOption
+{
+    public string PtNo { get; init; } = string.Empty;
+    public string PtNm { get; init; } = string.Empty;
+    public string Tel { get; init; } = string.Empty;
+    public string Display => $"{PtNo}  {PtNm}";
+}

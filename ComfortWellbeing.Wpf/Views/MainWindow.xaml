@@ -45,15 +45,18 @@
 
                     <!-- 상단 메뉴 (기존 MenuStrip: 메인업무 / 코드관리) -->
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <ui:Button x:Name="BtnHerbCode" Style="{StaticResource HeaderButton}"
-                                   Content="코드관리" Icon="{ui:SymbolIcon Database24}"
-                                   Click="OpenHerbCode_Click" />
                         <ui:Button x:Name="BtnInWarh" Style="{StaticResource HeaderButton}"
                                    Content="입고관리" Icon="{ui:SymbolIcon BoxArrowLeft24}"
                                    Click="OpenInWarh_Click" />
                         <ui:Button x:Name="BtnStock" Style="{StaticResource HeaderButton}"
                                    Content="재고관리" Icon="{ui:SymbolIcon BoxCheckmark24}"
                                    Click="OpenStock_Click" />
+                        <ui:Button x:Name="BtnIncome" Style="{StaticResource HeaderButton}"
+                                   Content="수입집계표" Icon="{ui:SymbolIcon DataBarVertical24}"
+                                   Click="OpenIncome_Click" />
+                        <ui:Button x:Name="BtnHerbCode" Style="{StaticResource HeaderButton}"
+                                   Content="코드관리" Icon="{ui:SymbolIcon Database24}"
+                                   Click="OpenHerbCode_Click" />
                         <ui:Button x:Name="BtnMinusRate" Style="{StaticResource HeaderButton}"
                                    Content="감액율관리" Icon="{ui:SymbolIcon Tag24}"
                                    Click="OpenMinusRate_Click" />
