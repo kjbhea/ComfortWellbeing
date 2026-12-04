@@ -120,13 +120,13 @@
 
                         <!-- 한글명칭 / 제조사 -->
                         <ui:TextBlock Grid.Row="2" Grid.Column="0" Text="한글명칭" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
-                        <ui:TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Current.HerbNm, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:TextBox x:Name="HerbNmBox" Grid.Row="2" Grid.Column="1" Text="{Binding Current.HerbNm, UpdateSourceTrigger=PropertyChanged}" />
                         <ui:TextBlock Grid.Row="2" Grid.Column="3" Text="제조사" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
-                        <ui:TextBox Grid.Row="2" Grid.Column="4" Text="{Binding Current.Company, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:TextBox x:Name="CompanyBox" Grid.Row="2" Grid.Column="4" Text="{Binding Current.Company, UpdateSourceTrigger=PropertyChanged}" />
 
                         <!-- 단가 / 총량 -->
                         <ui:TextBlock Grid.Row="3" Grid.Column="0" Text="단가" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
-                        <ui:NumberBox Grid.Row="3" Grid.Column="1" Margin="0,0,0,12"
+                        <ui:NumberBox x:Name="BasAmtBox" Grid.Row="3" Grid.Column="1" Margin="0,0,0,12"
                                       Minimum="0" Maximum="99999" MaxDecimalPlaces="0" SpinButtonPlacementMode="Hidden"
                                       Value="{Binding Current.BasAmt, Converter={StaticResource LongToDouble}}" />
                         <ui:TextBlock Grid.Row="3" Grid.Column="3" Text="총량" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,12" />
