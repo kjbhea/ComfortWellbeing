@@ -79,6 +79,16 @@ public partial class SetCode : ObservableObject
     public string Company { get; init; } = string.Empty;
     public long BasAmt { get; init; }
 
+    /// <summary>정렬순번 (0 = 미지정, 맨 뒤)</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SortText))]
+    private long _sortSeq;
+
+    public string SortText => SortSeq > 0 ? SortSeq.ToString() : string.Empty;
+
+    /// <summary>약병 색 (RED/ORANGE/YELLOW/GREEN/BLUE/PURPLE, 빈 값 = 기본색 회색)</summary>
+    public string BottleColor { get; init; } = string.Empty;
+
     /// <summary>현재 재고 (일일재고 + 오늘 입고 - 오늘 사용)</summary>
     [ObservableProperty] private long _stockCnt;
 
@@ -161,6 +171,12 @@ public partial class HerbCode : ObservableObject
     [ObservableProperty] private long _qty;
     [ObservableProperty] private long _cnt;
     [ObservableProperty] private string _ingredient = string.Empty;
+
+    /// <summary>정렬순번 (0 = 미지정). 코드 단위 값으로 같은 코드의 모든 이력에 저장된다.</summary>
+    [ObservableProperty] private long _sortSeq;
+
+    /// <summary>약병 색 (RED/ORANGE/YELLOW/GREEN/BLUE/PURPLE, 빈 값 = 기본색 회색). 코드 단위 값.</summary>
+    [ObservableProperty] private string _bottleColor = string.Empty;
 
     public static HerbCode New() => new()
     {

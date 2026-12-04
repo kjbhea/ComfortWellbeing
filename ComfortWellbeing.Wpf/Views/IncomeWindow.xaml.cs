@@ -17,6 +17,11 @@ public partial class IncomeWindow : FluentWindow
     {
         InitializeComponent();
         DataContext = _vm;
+        _vm.PickPatient = (keyword, results) =>
+        {
+            var window = new PatientSearchWindow(keyword, results) { Owner = this };
+            return window.ShowDialog() == true ? window.Selected : null;
+        };
         Loaded += async (_, _) => await _vm.InitializeAsync();
     }
 

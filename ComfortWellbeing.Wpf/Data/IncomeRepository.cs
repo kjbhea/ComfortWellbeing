@@ -9,14 +9,21 @@ namespace ComfortWellbeing.Desktop.Data;
 /// </summary>
 public class IncomeRepository
 {
-    // 처방일자에 유효한 코드 이력의 명칭/제조사
+    // 처방일자에 유효한 코드 이력의 명칭/제조사 + 코드 단위 정렬순번
     private const string HerbJoin = """
           LEFT JOIN pam.wb_bherbcd b
             ON b.HerbCd = a.HerbCd
            AND a.OrdDate BETWEEN b.AplFrDate AND b.AplToDate
+          LEFT JOIN (SELECT HerbCd, MAX(SortSeq) AS SortSeq
+                       FROM pam.wb_bherbcd
+                      GROUP BY HerbCd) s
+            ON s.HerbCd = a.HerbCd
         """;
 
-    /// <summary>기간별: 코드·단가별 합계, 판매금액 많은 순</summary>
+    // 코드관리 정렬순번 순 (미지정은 뒤, 같으면 코드순)
+    private const string SortOrder = "MAX(s.SortSeq) IS NULL, MAX(s.SortSeq), a.HerbCd";
+
+    /// <summary>기간별: 코드·단가별 합계, 정렬순번 순</summary>
     public Task<List<IncomeRow>> FindByPeriodAsync(string from, string to)
     {
         var sql = $"""
@@ -28,7 +35,7 @@ public class IncomeRepository
                AND a.HerbCd <> ''
              GROUP BY a.HerbCd, a.BasAmt
             HAVING SUM(a.Qty) <> 0 OR SUM(a.CalcAmt) <> 0
-             ORDER BY Amt DESC, a.HerbCd, a.BasAmt
+             ORDER BY {SortOrder}, a.BasAmt
             """;
 
         return Db.QueryAsync(sql, r => new IncomeRow
@@ -42,7 +49,7 @@ public class IncomeRepository
         }, ("@F", from), ("@T", to));
     }
 
-    /// <summary>코드별: 선택 코드(없으면 전체)의 수납일자·환자별 합계, 수납일자·환자이름 순</summary>
+    /// <summary>코드별: 선택 코드(없으면 전체)의 수납일자·환자별 합계, 수납일자·환자이름·정렬순번 순</summary>
     public Task<List<IncomeRow>> FindByCodeAsync(string from, string to, IReadOnlyCollection<string> herbCds)
     {
         var parameters = new List<(string, object?)> { ("@F", from), ("@T", to) };
@@ -53,12 +60,12 @@ public class IncomeRepository
             filter = $"AND a.HerbCd IN ({string.Join(", ", names)})";
         }
 
-        return FindDetailAsync(filter, "a.RcpDate, PtNm, a.PtNo, a.HerbCd", parameters.ToArray());
+        return FindDetailAsync(filter, $"a.RcpDate, PtNm, a.PtNo, {SortOrder}", parameters.ToArray());
     }
 
-    /// <summary>환자별: 수납일자·처방명 순</summary>
+    /// <summary>환자별: 수납일자·정렬순번 순</summary>
     public Task<List<IncomeRow>> FindByPatientAsync(string from, string to, string ptNo)
-        => FindDetailAsync("AND a.PtNo = @P", "a.RcpDate, HerbNm, a.HerbCd", ("@F", from), ("@T", to), ("@P", ptNo));
+        => FindDetailAsync("AND a.PtNo = @P", $"a.RcpDate, {SortOrder}", ("@F", from), ("@T", to), ("@P", ptNo));
 
     /// <summary>
     /// 코드별·환자별 상세: 취소된 영수는 원 영수와 취소분(음수 복사)을 상계해 둘 다 제외한다.
@@ -97,35 +104,17 @@ public class IncomeRepository
         }, parameters);
     }
 
-    /// <summary>처방코드 선택 목록 (코드별 최신 명칭)</summary>
+    /// <summary>처방코드 선택 목록 (코드별 최신 명칭, 정렬순번 순)</summary>
     public Task<List<CodeOption>> FindCodesAsync()
     {
         const string sql = """
             SELECT b.HerbCd, b.HerbNm
               FROM pam.wb_bherbcd b
              WHERE b.AplFrDate = (SELECT MAX(x.AplFrDate) FROM pam.wb_bherbcd x WHERE x.HerbCd = b.HerbCd)
-             ORDER BY b.HerbCd
+             ORDER BY b.SortSeq IS NULL, b.SortSeq, b.HerbCd
             """;
 
         return Db.QueryAsync(sql, r => new CodeOption { HerbCd = r.Str("HerbCd"), HerbNm = r.Str("HerbNm") });
     }
 
-    /// <summary>환자 검색: 환자번호 또는 이름 일부 (최대 200명)</summary>
-    public Task<List<PatientOption>> SearchPatientsAsync(string keyword)
-    {
-        const string sql = """
-            SELECT PtNo, PtKorNm, HpNo
-              FROM pam.pmcmptif
-             WHERE PtNo LIKE CONCAT('%', @K, '%') OR PtKorNm LIKE CONCAT('%', @K, '%')
-             ORDER BY PtKorNm, PtNo
-             LIMIT 200
-            """;
-
-        return Db.QueryAsync(sql, r => new PatientOption
-        {
-            PtNo = r.Str("PtNo"),
-            PtNm = r.Str("PtKorNm"),
-            Tel = r.Str("HpNo"),
-        }, ("@K", keyword.Trim()));
-    }
 }

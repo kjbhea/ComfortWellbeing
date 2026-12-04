@@ -398,6 +398,7 @@ public partial class HerbMainViewModel : ViewModelBase
         var selected = SelectedSetCode?.HerbCd;
         var codes = await _herbRepo.FindValidListAsync(DateTime.Today);
         var stock = await _stockRepo.GetCurrentStockAsync();
+        await _herbRepo.LoadBottleColorsAsync(); // 병 아이콘(약속처방·처방내역·구매내역)이 행을 그릴 때 찾는다
 
         SetCodes.Clear();
         foreach (var c in codes)

@@ -69,17 +69,15 @@ public partial class PatientSearchWindow : FluentWindow
         if (_vm.Results.Count == 0) return;
         Dispatcher.BeginInvoke(() =>
         {
-            _vm.SelectedResult ??= _vm.Results[0];
+            var item = _vm.SelectedResult ??= _vm.Results[0];
+            ResultGrid.ScrollIntoView(item);
             ResultGrid.UpdateLayout();
-            ResultGrid.ScrollIntoView(_vm.SelectedResult);
-            if (ResultGrid.ItemContainerGenerator.ContainerFromItem(_vm.SelectedResult) is DataGridRow row)
-            {
-                row.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
-            }
-            else
-            {
-                ResultGrid.Focus();
-            }
+
+            // 선택 행의 첫 셀에 키보드 포커스를 둬야 ↑↓ 이동 / Enter 선택이 목록에서 동작한다
+            var column = ResultGrid.Columns[0];
+            ResultGrid.CurrentCell = new DataGridCellInfo(item, column);
+            if (column.GetCellContent(item)?.Parent is DataGridCell cell) cell.Focus();
+            else ResultGrid.Focus();
         }, System.Windows.Threading.DispatcherPriority.Input);
     }
 

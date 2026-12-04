@@ -37,6 +37,7 @@ public partial class IncomeViewModel : ViewModelBase
     {
         await RunAsync(async () =>
         {
+            await new HerbCodeRepository().LoadBottleColorsAsync(); // 처방코드 앞 약병 아이콘
             foreach (var c in await _repo.FindCodesAsync())
             {
                 c.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CodeOption.IsChecked)) OnPropertyChanged(nameof(CodeSummary)); };
@@ -100,8 +101,6 @@ public partial class IncomeViewModel : ViewModelBase
     public ObservableCollection<IncomeRow> PatientRows { get; } = new();
 
     [ObservableProperty] private string _patientKeyword = string.Empty;
-    [ObservableProperty] private bool _isPatientPopupOpen;
-    public ObservableCollection<PatientOption> PatientResults { get; } = new();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PatientText))]
@@ -109,39 +108,64 @@ public partial class IncomeViewModel : ViewModelBase
 
     public string PatientText => SelectedPatient is null ? "환자를 검색해 선택하세요" : SelectedPatient.Display;
 
+    private readonly PatientRepository _patientRepo = new();
+
+    /// <summary>
+    /// 환자 검색 팝업(메인화면과 같은 PatientSearchWindow)을 띄워 선택 결과를 돌려준다 (View 가 설정).
+    /// 인자: 검색어, 미리 보여줄 결과(없으면 null).
+    /// </summary>
+    public Func<string, IReadOnlyList<PatientOption>?, PatientOption?>? PickPatient { get; set; }
+
     partial void OnSelectedPatientChanged(PatientOption? value)
     {
         if (value is null) return;
-        IsPatientPopupOpen = false;
         PatientKeyword = string.Empty;
     }
 
+    /// <summary>
+    /// 환자 찾기 (메인화면 환자 조회와 동일).
+    ///  - 빈칸: 환자 검색 팝업
+    ///  - 환자번호(숫자): 그 번호의 환자. 없으면 번호·생년월일·전화번호 검색으로 넘어간다
+    ///  - 그 외(이름 등): 검색 결과가 1명이면 바로 선택, 2명 이상이면 팝업에서 선택
+    /// </summary>
     [RelayCommand]
     private async Task SearchPatientAsync()
     {
-        if (string.IsNullOrWhiteSpace(PatientKeyword))
+        var input = (PatientKeyword ?? string.Empty).Trim();
+        if (input.Length == 0)
         {
-            await Dialog.InfoAsync("환자번호 또는 환자이름을 입력하세요.");
+            var picked = PickPatient?.Invoke(string.Empty, null);
+            if (picked is not null) SelectedPatient = picked;
             return;
+        }
+
+        if (PatientRepository.IsPtNo(input))
+        {
+            Patient? exact = null;
+            if (!await RunAsync(async () => exact = await _patientRepo.FindAsync(input))) return;
+            if (exact is not null)
+            {
+                SelectedPatient = new PatientOption { PtNo = exact.PtNo, PtNm = exact.PtKorNm };
+                return;
+            }
         }
 
         List<PatientOption> found = new();
-        if (!await RunAsync(async () => found = await _repo.SearchPatientsAsync(PatientKeyword))) return;
+        if (!await RunAsync(async () => found = await _patientRepo.SearchAsync(input))) return;
 
-        if (found.Count == 0)
+        switch (found.Count)
         {
-            await Dialog.InfoAsync($"'{PatientKeyword.Trim()}' 에 해당하는 환자가 없습니다.");
-            return;
+            case 0:
+                await Dialog.InfoAsync($"'{input}' 에 해당하는 환자가 없습니다.");
+                break;
+            case 1:
+                SelectedPatient = found[0];
+                break;
+            default:
+                var picked = PickPatient?.Invoke(input, found);
+                if (picked is not null) SelectedPatient = picked;
+                break;
         }
-        if (found.Count == 1)
-        {
-            SelectedPatient = found[0];
-            return;
-        }
-
-        PatientResults.Clear();
-        foreach (var p in found) PatientResults.Add(p);
-        IsPatientPopupOpen = true; // 여러 명이면 목록에서 선택
     }
 
     // ---------------------------------------------------------------- 조회 / 합계
@@ -248,8 +272,8 @@ public partial class IncomeViewModel : ViewModelBase
 
     private static readonly ReportColumn[] PeriodColumns =
     {
-        new("영양제코드", r => ((IncomeRow)r).HerbCd, 100),
-        new("영양제명칭", r => ((IncomeRow)r).HerbNm, 230),
+        new("처방코드", r => ((IncomeRow)r).HerbCd, 100),
+        new("처방명", r => ((IncomeRow)r).HerbNm, 230),
         new("제조사", r => ((IncomeRow)r).Company, 150),
         new("단가", r => ((IncomeRow)r).BasAmt, 90, IsNumber: true),
         new("판매수량", r => ((IncomeRow)r).Qty, 90, IsNumber: true, Sum: true),
@@ -258,8 +282,8 @@ public partial class IncomeViewModel : ViewModelBase
 
     private static readonly ReportColumn[] DetailColumns =
     {
-        new("영양제코드", r => ((IncomeRow)r).HerbCd, 90),
-        new("영양제명칭", r => ((IncomeRow)r).HerbNm, 190),
+        new("처방코드", r => ((IncomeRow)r).HerbCd, 90),
+        new("처방명", r => ((IncomeRow)r).HerbNm, 190),
         new("제조사", r => ((IncomeRow)r).Company, 130),
         new("환자번호", r => ((IncomeRow)r).PtNo, 90),
         new("환자이름", r => ((IncomeRow)r).PtNm, 90),
