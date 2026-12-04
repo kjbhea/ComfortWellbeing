@@ -1,5 +1,6 @@
 using System.Globalization;
 using ComfortWellbeing.Desktop.Models;
+using ComfortWellbeing.Desktop.Services;
 
 namespace ComfortWellbeing.Desktop.Data;
 
@@ -9,7 +10,7 @@ public class HerbCodeRepository
     public Task<List<SetCode>> FindLatestListAsync()
     {
         const string sql = """
-            SELECT a.HerbCd, a.AplFrDate, a.AplToDate, a.HerbNm, a.Company, a.BasAmt, a.SortSeq, a.BottleImg
+            SELECT a.HerbCd, a.AplFrDate, a.AplToDate, a.HerbNm, a.Company, a.BasAmt, a.SortSeq, a.BottleColor
               FROM pam.wb_bherbcd a
              INNER JOIN (SELECT HerbCd, MAX(AplFrDate) AplFrDate
                            FROM pam.wb_bherbcd
@@ -28,7 +29,7 @@ public class HerbCodeRepository
             Company = r.Str("Company"),
             BasAmt = r.Long("BasAmt"),
             SortSeq = r.Long("SortSeq"),
-            BottleImg = r.Bytes("BottleImg"),
+            BottleColor = HerbBottles.Normalize(r.Str("BottleColor")),
         });
     }
 
@@ -36,7 +37,7 @@ public class HerbCodeRepository
     public Task<List<SetCode>> FindValidListAsync(DateTime date)
     {
         const string sql = """
-            SELECT a.HerbCd, a.AplFrDate, a.AplToDate, a.HerbNm, a.Company, a.BasAmt, a.SortSeq, a.BottleImg
+            SELECT a.HerbCd, a.AplFrDate, a.AplToDate, a.HerbNm, a.Company, a.BasAmt, a.SortSeq, a.BottleColor
               FROM pam.wb_bherbcd a
              INNER JOIN (SELECT HerbCd, MAX(AplFrDate) AplFrDate
                            FROM pam.wb_bherbcd
@@ -56,7 +57,7 @@ public class HerbCodeRepository
             Company = r.Str("Company"),
             BasAmt = r.Long("BasAmt"),
             SortSeq = r.Long("SortSeq"),
-            BottleImg = r.Bytes("BottleImg"),
+            BottleColor = HerbBottles.Normalize(r.Str("BottleColor")),
         }, ("@D", date.ToString("yyyyMMdd")));
     }
 
@@ -77,7 +78,7 @@ public class HerbCodeRepository
     {
         const string sql = """
             SELECT HerbCd, AplFrDate, AplToDate, HerbNm, BasAmt, Company,
-                   Ingredient, TotalQty, Qty, Cnt, SortSeq, BottleImg
+                   Ingredient, TotalQty, Qty, Cnt, SortSeq, BottleColor
               FROM pam.wb_bherbcd
              WHERE HerbCd = @HerbCd
                AND AplFrDate = @AplFrDate
@@ -97,7 +98,7 @@ public class HerbCodeRepository
             Qty = r.Long("Qty"),
             Cnt = r.Long("Cnt"),
             SortSeq = r.Long("SortSeq"),
-            BottleImg = r.Bytes("BottleImg"),
+            BottleColor = HerbBottles.Normalize(r.Str("BottleColor")),
         }, ("@HerbCd", herbCd), ("@AplFrDate", aplDate));
 
         return list.FirstOrDefault();
@@ -160,14 +161,14 @@ public class HerbCodeRepository
                 ("@HerbCd", p.HerbCd), ("@AplDate", p.AplDate));
         }
 
-        // 정렬순번·약병 이미지는 코드 단위 값: 같은 코드의 모든 이력에 맞춘다 (0/없음 = NULL)
+        // 정렬순번·약병 색은 코드 단위 값: 같은 코드의 모든 이력에 맞춘다 (0/없음 = NULL)
         await Db.ExecuteAsync(conn, tx, """
             UPDATE pam.wb_bherbcd
-               SET SortSeq = @SortSeq, BottleImg = @BottleImg
+               SET SortSeq = @SortSeq, BottleColor = @BottleColor
              WHERE HerbCd = @HerbCd
             """,
             ("@SortSeq", p.SortSeq > 0 ? p.SortSeq : null),
-            ("@BottleImg", p.BottleImg is { Length: > 0 } ? p.BottleImg : null),
+            ("@BottleColor", HerbBottles.Normalize(p.BottleColor) is { Length: > 0 } color ? color : null),
             ("@HerbCd", p.HerbCd));
 
         await tx.CommitAsync();

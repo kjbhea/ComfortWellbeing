@@ -11,7 +11,7 @@ CREATE TABLE `wb_bherbcd` (
   `Qty`        int DEFAULT NULL       COMMENT '1회섭취량',
   `Cnt`        int DEFAULT NULL       COMMENT '분량',
   `SortSeq`    int DEFAULT NULL       COMMENT '정렬순번 (코드 단위, 약속처방·수입집계표 정렬)',
-  `BottleImg`  mediumblob DEFAULT NULL COMMENT '약병 이미지 PNG (코드 단위, 약속처방 표시)',
+  `BottleColor` varchar(10) DEFAULT NULL COMMENT '약병 색 RED/ORANGE/YELLOW/GREEN/BLUE/PURPLE, NULL=자동 (코드 단위)',
   `RegDate`    varchar(8)    DEFAULT NULL COMMENT '생성일자',
   `RegTime`    varchar(6)    DEFAULT NULL COMMENT '생성시간',
   `ModifyDate` varchar(8)    DEFAULT NULL COMMENT '수정일자',

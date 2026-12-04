@@ -62,29 +62,24 @@ public class NullToVisibilityConverter : IValueConverter
 }
 
 /// <summary>
-/// 처방코드별 영양제 병 아이콘 색. 같은 코드는 항상 같은 색 (코드 글자 합으로 팔레트 선택).
+/// 영양제 병 아이콘 색. 값이 처방코드(string)면 코드관리에서 고른 약병 색(없으면 코드별 기본색),
+/// BottleOption 이면 그 항목의 색 (코드관리 약병 색 콤보박스·미리보기).
 /// ConverterParameter: cap(뚜껑) / body(병) / label(라벨) / bg(배경)
 /// </summary>
 public class HerbColorConverter : IValueConverter
 {
-    private static readonly string[][] Palettes =
-    {
-        new[] { "#E8590C", "#F59F00", "#FFF3BF", "#33F59F00" }, // 오렌지
-        new[] { "#1C3D7A", "#2F6FD6", "#DBE8FF", "#332F6FD6" }, // 블루
-        new[] { "#2B8A3E", "#40C057", "#EBFBEE", "#3340C057" }, // 그린
-        new[] { "#5F3DC4", "#845EF7", "#F3F0FF", "#33845EF7" }, // 퍼플
-        new[] { "#0B7285", "#15AABF", "#E3FAFC", "#3315AABF" }, // 틸
-        new[] { "#A61E4D", "#E64980", "#FFF0F6", "#33E64980" }, // 핑크
-    };
-
     private static readonly Dictionary<string, System.Windows.Media.Brush> Cache = new();
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        var code = value as string ?? string.Empty;
-        var part = parameter as string ?? "body";
-        var palette = Palettes[code.Sum(ch => ch) % Palettes.Length];
-        var hex = part switch { "cap" => palette[0], "label" => palette[2], "bg" => palette[3], _ => palette[1] };
+        var (key, herbCd) = value switch
+        {
+            Services.BottleOption o => (o.Key, o.HerbCd),
+            string code => (Services.HerbBottles.Get(code), code),
+            _ => (string.Empty, string.Empty),
+        };
+        var palette = Services.HerbBottles.Palette(key, herbCd);
+        var hex = (parameter as string) switch { "cap" => palette[0], "label" => palette[2], "bg" => palette[3], _ => palette[1] };
 
         lock (Cache)
         {
@@ -96,27 +91,6 @@ public class HerbColorConverter : IValueConverter
             }
             return brush;
         }
-    }
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => throw new NotSupportedException();
-}
-
-/// <summary>
-/// 처방코드 → 코드관리에서 저장한 약병 이미지 (없으면 null).
-/// ConverterParameter=vis: 이미지가 있으면 Visible (img) / 기본 병 그림은 반대 (draw).
-/// </summary>
-public class HerbImageConverter : IValueConverter
-{
-    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        var image = Services.HerbImages.Get(value as string);
-        return parameter switch
-        {
-            "img" => image is null ? Visibility.Collapsed : Visibility.Visible,
-            "draw" => image is null ? Visibility.Visible : Visibility.Collapsed,
-            _ => image,
-        };
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

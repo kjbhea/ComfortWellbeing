@@ -83,8 +83,8 @@ public partial class SetCode : ObservableObject
     public long SortSeq { get; init; }
     public string SortText => SortSeq > 0 ? SortSeq.ToString() : string.Empty;
 
-    /// <summary>약병 이미지 PNG (없으면 기본 병 그림)</summary>
-    public byte[]? BottleImg { get; init; }
+    /// <summary>약병 색 (RED/ORANGE/YELLOW/GREEN/BLUE/PURPLE, 빈 값 = 자동)</summary>
+    public string BottleColor { get; init; } = string.Empty;
 
     /// <summary>현재 재고 (일일재고 + 오늘 입고 - 오늘 사용)</summary>
     [ObservableProperty] private long _stockCnt;
@@ -172,14 +172,8 @@ public partial class HerbCode : ObservableObject
     /// <summary>정렬순번 (0 = 미지정). 코드 단위 값으로 같은 코드의 모든 이력에 저장된다.</summary>
     [ObservableProperty] private long _sortSeq;
 
-    /// <summary>약병 이미지 PNG (null = 기본 병 그림). 코드 단위 값.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BottleImage))]
-    [NotifyPropertyChangedFor(nameof(HasBottleImg))]
-    private byte[]? _bottleImg;
-
-    public System.Windows.Media.ImageSource? BottleImage => Services.HerbImages.ToImage(BottleImg);
-    public bool HasBottleImg => BottleImg is { Length: > 0 };
+    /// <summary>약병 색 (RED/ORANGE/YELLOW/GREEN/BLUE/PURPLE, 빈 값 = 자동). 코드 단위 값.</summary>
+    [ObservableProperty] private string _bottleColor = string.Empty;
 
     public static HerbCode New() => new()
     {

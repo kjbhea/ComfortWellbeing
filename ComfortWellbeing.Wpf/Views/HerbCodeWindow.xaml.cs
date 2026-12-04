@@ -1,5 +1,4 @@
 using System.Windows;
-using ComfortWellbeing.Desktop.Services;
 using ComfortWellbeing.Desktop.ViewModels;
 using Wpf.Ui.Controls;
 
@@ -25,7 +24,6 @@ public partial class HerbCodeWindow : FluentWindow
         Title = "코드조회";
         TitleBarControl.Title = $"코드조회 · {herbCd}";
         EditButtons.Visibility = Visibility.Collapsed;
-        ImageButtons.Visibility = Visibility.Collapsed;
         ListCard.Visibility = Visibility.Collapsed;
         ListColumn.Width = new GridLength(0);
         GapColumn.Width = new GridLength(0);
@@ -47,19 +45,5 @@ public partial class HerbCodeWindow : FluentWindow
             return;
         }
         await _vm.SearchCommand.ExecuteAsync(null);
-    }
-
-    /// <summary>약병 이미지 파일 선택 (저장을 눌러야 반영)</summary>
-    private async void PickImage_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new Microsoft.Win32.OpenFileDialog
-        {
-            Title = "약병 이미지 선택",
-            Filter = HerbImages.FileFilter,
-            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-        };
-        if (dialog.ShowDialog(this) != true) return;
-
-        await _vm.SetBottleImageAsync(dialog.FileName);
     }
 }

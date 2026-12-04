@@ -86,9 +86,6 @@ internal static class Db
 
     public static long Long(this DbDataReader r, string column) => ToLong(r[column]);
 
-    /// <summary>BLOB 컬럼 (없으면 null)</summary>
-    public static byte[]? Bytes(this DbDataReader r, string column) => r[column] as byte[];
-
     private static long ToLong(object? v)
     {
         if (v is null or DBNull) return 0;
