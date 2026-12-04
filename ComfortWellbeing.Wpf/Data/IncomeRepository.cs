@@ -60,6 +60,11 @@ public class IncomeRepository
     public Task<List<IncomeRow>> FindByPatientAsync(string from, string to, string ptNo)
         => FindDetailAsync("AND a.PtNo = @P", "a.RcpDate, HerbNm, a.HerbCd", ("@F", from), ("@T", to), ("@P", ptNo));
 
+    /// <summary>
+    /// 코드별·환자별 상세: 취소된 영수는 원 영수와 취소분(음수 복사)을 상계해 둘 다 제외한다.
+    /// 수납취소 시 원 영수·취소분 영수 모두 wb_aarcp.StsCls = '1' 이 되므로 그 영수번호의 처방을 뺀다.
+    /// (취소일이 다른 날이거나 조회기간 밖이어도 원 영수가 남아 보이지 않도록)
+    /// </summary>
     private static Task<List<IncomeRow>> FindDetailAsync(string filter, string orderBy, params (string, object?)[] parameters)
     {
         var sql = $"""
@@ -72,6 +77,7 @@ public class IncomeRepository
                 ON p.PtNo = a.PtNo
              WHERE a.RcpDate BETWEEN @F AND @T
                AND a.HerbCd <> ''
+               AND NOT EXISTS (SELECT 1 FROM pam.wb_aarcp r WHERE r.RcpNo = a.RcpNo AND r.StsCls <> '0')
                {filter}
              GROUP BY a.HerbCd, a.PtNo, a.RcpDate
             HAVING SUM(a.Qty) <> 0 OR SUM(a.CalcAmt) <> 0
