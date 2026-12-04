@@ -42,7 +42,9 @@ public partial class OrderItem : ObservableObject
     public string HerbCd { get; init; } = string.Empty;
     public string HerbNm { get; init; } = string.Empty;
     public long BasAmt { get; init; }
-    public long StockCnt { get; init; }
+
+    /// <summary>현재 재고 (일일재고 + 오늘 입고 - 오늘 사용)</summary>
+    [ObservableProperty] private long _stockCnt;
 
     [ObservableProperty] private long _qty;
     [ObservableProperty] private bool _isFree;
@@ -59,8 +61,8 @@ public partial class OrderItem : ObservableObject
 /// <summary>처방일자·영양제별 구매수량 합계</summary>
 public record PurchaseQty(string HerbCd, string HerbNm, string OrdDate, long Qty);
 
-/// <summary>약속처방 (영양제 코드의 최신 적용분)</summary>
-public class SetCode
+/// <summary>약속처방 / 코드관리 목록 (영양제 코드 적용분)</summary>
+public partial class SetCode : ObservableObject
 {
     public string HerbCd { get; init; } = string.Empty;
     public string AplFrDate { get; init; } = string.Empty;
@@ -68,7 +70,16 @@ public class SetCode
     public string HerbNm { get; init; } = string.Empty;
     public string Company { get; init; } = string.Empty;
     public long BasAmt { get; init; }
-    public long StockCnt { get; init; }
+
+    /// <summary>현재 재고 (일일재고 + 오늘 입고 - 오늘 사용)</summary>
+    [ObservableProperty] private long _stockCnt;
+
+    /// <summary>처방 가능 수량 = 현재 재고 - 처방내역에 담은 수량</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSoldOut))]
+    private long _availCnt;
+
+    public bool IsSoldOut => AvailCnt <= 0;
 }
 
 /// <summary>입고관리: 저장된 입고일자 (pam.wb_inwarh 일자별 합계)</summary>

@@ -262,6 +262,7 @@ public partial class HerbMainViewModel : ViewModelBase
         {
             await _receiptRepo.CancelAsync(targets.Select(t => t.RcpNo));
             await LoadReceiptsCoreAsync();
+            await LoadSetCodesCoreAsync(); // 취소분 재고 복원 반영
         });
 
         if (ok) await Dialog.InfoAsync("수납취소 완료");
@@ -282,22 +283,57 @@ public partial class HerbMainViewModel : ViewModelBase
     [ObservableProperty] private long _payAmt;
     [ObservableProperty] private PayAccount _account = PayAccount.Card;
 
+    /// <summary>약속처방(오늘 유효한 코드)과 현재 재고 조회</summary>
     [RelayCommand]
-    private Task LoadSetCodesAsync() => RunAsync(async () =>
+    private Task LoadSetCodesAsync() => RunAsync(LoadSetCodesCoreAsync);
+
+    private async Task LoadSetCodesCoreAsync()
     {
+        var selected = SelectedSetCode?.HerbCd;
+        var codes = await _herbRepo.FindValidListAsync(DateTime.Today);
+        var stock = await _stockRepo.GetCurrentStockAsync();
+
         SetCodes.Clear();
-        foreach (var c in await _herbRepo.FindLatestListAsync())
+        foreach (var c in codes)
         {
+            c.StockCnt = stock.GetValueOrDefault(c.HerbCd);
             SetCodes.Add(c);
         }
-    });
+        foreach (var o in Orders)
+        {
+            o.StockCnt = stock.GetValueOrDefault(o.HerbCd);
+        }
+        RefreshAvailability();
+        SelectedSetCode = SetCodes.FirstOrDefault(c => c.HerbCd == selected);
+    }
 
-    /// <summary>약속처방 더블클릭 → 처방내역에 추가</summary>
+    /// <summary>처방내역에 담은 코드별 수량 합계</summary>
+    private long OrderedQty(string herbCd, OrderItem? except = null)
+        => Orders.Where(o => o.HerbCd == herbCd && o != except).Sum(o => o.Qty);
+
+    /// <summary>약속처방 재고 표시 = 현재 재고 - 처방내역에 담은 수량</summary>
+    private void RefreshAvailability()
+    {
+        foreach (var c in SetCodes)
+        {
+            c.AvailCnt = c.StockCnt - OrderedQty(c.HerbCd);
+        }
+    }
+
+    /// <summary>약속처방 더블클릭 → 처방내역에 추가 (남은 재고가 없으면 처방 불가)</summary>
     [RelayCommand]
-    private void AddSetCode()
+    private async Task AddSetCodeAsync()
     {
         var code = SelectedSetCode;
         if (code is null) return;
+
+        if (code.AvailCnt <= 0)
+        {
+            await Dialog.InfoAsync(code.StockCnt <= 0
+                ? $"[{code.HerbCd}] {code.HerbNm}\n재고가 없어 처방할 수 없습니다."
+                : $"[{code.HerbCd}] {code.HerbNm}\n남은 재고 {code.StockCnt:N0}개를 모두 처방내역에 담았습니다.");
+            return;
+        }
 
         Orders.Add(new OrderItem
         {
@@ -307,6 +343,24 @@ public partial class HerbMainViewModel : ViewModelBase
             StockCnt = code.StockCnt,
             Qty = 1,
         });
+    }
+
+    private bool _limitingQty;
+
+    /// <summary>수량 수정: 같은 코드의 처방내역 합계가 현재 재고를 넘지 않도록 제한</summary>
+    private void LimitQty(OrderItem item)
+    {
+        if (_limitingQty) return;
+
+        var allowed = Math.Max(item.StockCnt - OrderedQty(item.HerbCd, except: item), 0);
+        if (item.Qty <= allowed) return;
+
+        _limitingQty = true;
+        item.Qty = allowed;
+        _limitingQty = false;
+
+        _ = Dialog.InfoAsync($"[{item.HerbCd}] {item.HerbNm}\n재고({item.StockCnt:N0}개)보다 많이 처방할 수 없습니다.\n" +
+                             $"처방 가능 수량: {allowed:N0}개");
     }
 
     [RelayCommand]
@@ -339,6 +393,19 @@ public partial class HerbMainViewModel : ViewModelBase
             return;
         }
 
+        // 다른 PC 에서 먼저 수납했을 수 있으므로 수납 직전 재고를 다시 확인
+        if (!await RunAsync(LoadSetCodesCoreAsync)) return;
+        var shortage = Orders.GroupBy(o => o.HerbCd)
+            .Select(g => (g.Key, g.First().HerbNm, Qty: g.Sum(o => o.Qty), Stock: g.First().StockCnt))
+            .Where(x => x.Qty > x.Stock)
+            .ToList();
+        if (shortage.Count > 0)
+        {
+            await Dialog.InfoAsync("재고가 부족해 수납할 수 없습니다.\n\n" + string.Join("\n",
+                shortage.Select(s => $"[{s.Key}] {s.HerbNm}: 처방 {s.Qty:N0}개 / 재고 {Math.Max(s.Stock, 0):N0}개")));
+            return;
+        }
+
         var req = new PaymentRequest(
             Patient.PtNo,
             OrderDate.ToString("yyyyMMdd"),
@@ -354,6 +421,7 @@ public partial class HerbMainViewModel : ViewModelBase
             await _receiptRepo.PayAsync(req);
             ResetOrder();
             await LoadReceiptsCoreAsync();
+            await LoadSetCodesCoreAsync(); // 사용량 반영
         });
 
         if (ok) await Dialog.InfoAsync("수납 완료");
@@ -387,11 +455,17 @@ public partial class HerbMainViewModel : ViewModelBase
             foreach (OrderItem o in e.NewItems) o.PropertyChanged += OnOrderItemChanged;
 
         Recalculate();
+        RefreshAvailability();
     }
 
     private void OnOrderItemChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(OrderItem.CalcAmt)) Recalculate();
+        if (e.PropertyName == nameof(OrderItem.Qty) && sender is OrderItem item)
+        {
+            LimitQty(item);
+            RefreshAvailability();
+        }
     }
 
     /// <summary>수납금액 계산</summary>

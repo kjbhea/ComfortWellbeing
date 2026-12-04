@@ -153,8 +153,28 @@
                                     <DataGridTextColumn Header="처방명" Width="*" Binding="{Binding HerbNm}" />
                                     <DataGridTextColumn Header="단가" Width="80" Binding="{Binding BasAmt, StringFormat=N0}"
                                                         ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
-                                    <DataGridTextColumn Header="재고" Width="60" Binding="{Binding StockCnt, StringFormat=N0}"
-                                                        ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
+                                    <!-- 재고: 현재 재고 - 처방내역에 담은 수량. 0 이하면 품절(처방 불가) -->
+                                    <DataGridTemplateColumn Header="재고" Width="64" HeaderStyle="{StaticResource RightHeader}">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                           AutomationProperties.AutomationId="StockCell">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="{Binding AvailCnt, StringFormat=N0}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSoldOut}" Value="True">
+                                                                    <Setter Property="Text" Value="품절" />
+                                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                 </ui:DataGrid.Columns>
                             </ui:DataGrid>
                         </DockPanel>
@@ -172,7 +192,7 @@
                                 </StackPanel>
                             </Grid>
                             <ui:TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0"
-                                       Text="수량은 셀을 클릭해 수정 · 행 선택 후 Delete 키로 삭제"
+                                       Text="수량은 셀을 클릭해 수정 (재고까지) · 행 선택 후 Delete 키로 삭제"
                                        Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
                             <ui:DataGrid x:Name="OrderGrid"
                                       Style="{StaticResource ListGrid}"
