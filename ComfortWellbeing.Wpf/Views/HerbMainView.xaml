@@ -522,7 +522,7 @@
                     <Border Grid.Row="1" Style="{StaticResource Panel}">
                         <DockPanel>
                             <Grid DockPanel.Dock="Top">
-                                <ui:TextBlock Text="수납내역" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                                <ui:TextBlock Text="수납내역" FontTypography="BodyStrong" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,0,0,8" />
                                 <ui:TextBlock Text="빨간색: 취소된 영수 / 취소분" HorizontalAlignment="Right"
                                            Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
                             </Grid>
@@ -580,7 +580,7 @@
                     <!-- 구매내역 -->
                     <Border Grid.Row="3" Style="{StaticResource Panel}">
                         <DockPanel>
-                            <ui:TextBlock DockPanel.Dock="Top" Text="구매내역" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                            <ui:TextBlock DockPanel.Dock="Top" Text="구매내역" FontTypography="BodyStrong" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,0,0,8" />
                             <ui:DataGrid x:Name="ReceiptOrderGrid" Style="{StaticResource ListGrid}" ItemsSource="{Binding ReceiptOrders}">
                                 <ui:DataGrid.Resources>
                                     <!-- 선택한 영수가 취소분이면 구매내역도 빨간색 -->
@@ -642,7 +642,7 @@
                     <Border Grid.Row="1" Style="{StaticResource Panel}">
                         <DockPanel>
                             <Grid DockPanel.Dock="Top">
-                                <ui:TextBlock Text="처방일자별 구매수량" FontTypography="BodyStrong" Margin="0,0,0,8" />
+                                <ui:TextBlock Text="처방일자별 구매수량" FontTypography="BodyStrong" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,0,0,8" />
                                 <ui:TextBlock Text="수납취소분은 상계하여 표시" HorizontalAlignment="Right"
                                            Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
                             </Grid>
