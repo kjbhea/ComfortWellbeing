@@ -62,7 +62,7 @@ public class NullToVisibilityConverter : IValueConverter
 }
 
 /// <summary>
-/// 영양제 병 아이콘 색. 값이 처방코드(string)면 코드관리에서 고른 약병 색(없으면 코드별 기본색),
+/// 영양제 병 아이콘 색. 값이 처방코드(string)면 코드관리에서 고른 약병 색(없으면 기본색 회색),
 /// BottleOption 이면 그 항목의 색 (코드관리 약병 색 콤보박스·미리보기).
 /// ConverterParameter: cap(뚜껑) / body(병) / label(라벨) / bg(배경)
 /// </summary>
@@ -72,13 +72,13 @@ public class HerbColorConverter : IValueConverter
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        var (key, herbCd) = value switch
+        var key = value switch
         {
-            Services.BottleOption o => (o.Key, o.HerbCd),
-            string code => (Services.HerbBottles.Get(code), code),
-            _ => (string.Empty, string.Empty),
+            Services.BottleOption o => o.Key,
+            string code => Services.HerbBottles.Get(code),
+            _ => string.Empty,
         };
-        var palette = Services.HerbBottles.Palette(key, herbCd);
+        var palette = Services.HerbBottles.Palette(key);
         var hex = (parameter as string) switch { "cap" => palette[0], "label" => palette[2], "bg" => palette[3], _ => palette[1] };
 
         lock (Cache)

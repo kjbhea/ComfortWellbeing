@@ -44,8 +44,14 @@
             <!-- 영양제 목록 -->
             <ui:Card x:Name="ListCard" Grid.Column="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <DockPanel>
-                    <ui:TextBlock DockPanel.Dock="Top" Text="영양제 목록" FontTypography="BodyStrong" Margin="0,0,0,8" />
-                    <ui:DataGrid Style="{StaticResource ListGrid}"
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <ui:TextBlock DockPanel.Dock="Right" Text="행을 끌어서 정렬순서 변경" VerticalAlignment="Center"
+                                      FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <ui:TextBlock Text="영양제 목록" FontTypography="BodyStrong" />
+                    </DockPanel>
+                    <!-- 행을 끌어 놓으면 그 순서대로 정렬순번 저장 (열 머리글 정렬은 끈다) -->
+                    <ui:DataGrid x:Name="CodeGrid" Style="{StaticResource ListGrid}"
+                              AllowDrop="True" CanUserSortColumns="False"
                               ItemsSource="{Binding Codes}"
                               SelectedItem="{Binding SelectedCode}">
                         <ui:DataGrid.Columns>

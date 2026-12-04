@@ -174,6 +174,24 @@ public class HerbCodeRepository
         await tx.CommitAsync();
     }
 
+    /// <summary>목록 순서대로 정렬순번을 1부터 다시 매긴다 (코드관리 목록 드래그 이동). 코드 단위 값이라 모든 이력에 맞춘다.</summary>
+    public async Task SaveSortOrderAsync(IReadOnlyList<string> herbCds)
+    {
+        await using var conn = await Db.OpenAsync();
+        await using var tx = await conn.BeginTransactionAsync();
+
+        for (var i = 0; i < herbCds.Count; i++)
+        {
+            await Db.ExecuteAsync(conn, tx, """
+                UPDATE pam.wb_bherbcd
+                   SET SortSeq = @SortSeq
+                 WHERE HerbCd = @HerbCd
+                """, ("@SortSeq", i + 1), ("@HerbCd", herbCds[i]));
+        }
+
+        await tx.CommitAsync();
+    }
+
     public async Task DeleteAsync(string herbCd, string aplDate)
     {
         await using var conn = await Db.OpenAsync();

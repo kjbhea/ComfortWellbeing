@@ -25,7 +25,7 @@ public partial class HerbCodeViewModel : ViewModelBase
     /// <summary>코드조회 모드: 목록·편집 없이 한 코드의 내용만 보여준다.</summary>
     public bool IsLookup => _lookupHerbCd is not null;
 
-    /// <summary>약병 색 선택 항목 (자동 + 6색)</summary>
+    /// <summary>약병 색 선택 항목 (기본색 + 6색)</summary>
     public IReadOnlyList<BottleOption> BottleOptions => HerbBottles.Options;
 
     /// <summary>저장/삭제가 있었는지 (메인화면 약속처방 새로고침)</summary>
@@ -147,6 +147,35 @@ public partial class HerbCodeViewModel : ViewModelBase
         await Dialog.InfoAsync("삭제 완료");
         New();
         await SearchAsync();
+    }
+
+    /// <summary>
+    /// 목록에서 끌어 놓은 코드를 newIndex 자리로 옮기고, 목록 순서대로 정렬순번(1, 2, 3 …)을 다시 저장한다.
+    /// </summary>
+    public async Task MoveCodeAsync(SetCode code, int newIndex)
+    {
+        var oldIndex = Codes.IndexOf(code);
+        if (oldIndex < 0) return;
+        newIndex = Math.Clamp(newIndex, 0, Codes.Count - 1);
+        if (oldIndex == newIndex) return;
+
+        Codes.Move(oldIndex, newIndex);
+        var order = Codes.Select(c => c.HerbCd).ToList();
+
+        var ok = await RunAsync(() => _repo.SaveSortOrderAsync(order));
+        if (!ok)
+        {
+            await SearchAsync(); // 저장 실패: DB 순서로 되돌린다
+            return;
+        }
+
+        for (var i = 0; i < Codes.Count; i++)
+        {
+            Codes[i].SortSeq = i + 1;
+            if (Codes[i].HerbCd == Current.HerbCd) Current.SortSeq = i + 1;
+        }
+        SelectedCode = code;
+        Changed = true;
     }
 
     private static bool IsYmd(string s)
