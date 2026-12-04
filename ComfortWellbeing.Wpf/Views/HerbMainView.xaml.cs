@@ -21,6 +21,10 @@ public partial class HerbMainView : UserControl
         DataContext = _vm;
 
         _vm.FocusPatientRequested += () => PtNoBox.Focus();
+        _vm.Orders.CollectionChanged += KeepOrderGridFocus;
+        // 편집 중이 아닌 상태의 Delete(행 삭제) 표시: 삭제 후 포커스를 되돌린다
+        OrderGrid.PreviewKeyDown += (_, e) =>
+            _deletingOrderByKey = e.Key == System.Windows.Input.Key.Delete && !IsEditingCell(OrderGrid);
 
         // 처방코드가 있는 그리드: 우클릭 → 코드조회
         foreach (var grid in new System.Windows.Controls.DataGrid[] { SetCodeGrid, OrderGrid, ReceiptOrderGrid, PurchaseGrid })
@@ -37,6 +41,46 @@ public partial class HerbMainView : UserControl
 
         PtNoBox.Focus();
         await _vm.InitializeAsync();
+    }
+
+    /// <summary>
+    /// 처방내역에서 행을 Delete 로 지우면 포커스를 가진 행이 사라져 키보드 포커스가 화면 밖으로 빠지고,
+    /// 이후 ESC(전체 초기화) 등 화면 단축키가 동작하지 않는다.
+    /// 지운 자리의 다음 행(없으면 그리드)으로 포커스를 되돌린다.
+    /// </summary>
+    private bool _deletingOrderByKey;
+
+    /// <summary>셀 편집 중(수량 입력란)이면 Delete 는 글자 삭제다</summary>
+    private static bool IsEditingCell(System.Windows.Controls.DataGrid grid)
+        => grid.IsKeyboardFocusWithin
+           && System.Windows.Input.Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase;
+
+    private void KeepOrderGridFocus(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action != System.Collections.Specialized.NotifyCollectionChangedAction.Remove) return;
+        if (!_deletingOrderByKey && !OrderGrid.IsKeyboardFocusWithin) return;
+        _deletingOrderByKey = false;
+
+        var index = e.OldStartingIndex;
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (OrderGrid.Items.Count == 0)
+            {
+                OrderGrid.Focus();
+                return;
+            }
+
+            index = Math.Clamp(index, 0, OrderGrid.Items.Count - 1);
+            var item = OrderGrid.Items[index];
+            OrderGrid.SelectedItem = item;
+            OrderGrid.ScrollIntoView(item);
+            OrderGrid.UpdateLayout();
+
+            var column = OrderGrid.Columns[1]; // 처방명 (읽기 전용)
+            OrderGrid.CurrentCell = new DataGridCellInfo(item, column);
+            if (column.GetCellContent(item)?.Parent is DataGridCell cell) cell.Focus();
+            else OrderGrid.Focus();
+        }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
     /// <summary>약속처방 재고를 다시 불러온다 (입고관리 후)</summary>
