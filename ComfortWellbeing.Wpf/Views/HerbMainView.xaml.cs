@@ -83,6 +83,9 @@ public partial class HerbMainView : UserControl
         }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
+    /// <summary>수납정보 감액율 목록을 다시 불러온다 (감액율관리 후)</summary>
+    public Task RefreshMinusRatesAsync() => _vm.LoadMinusRatesAsync();
+
     /// <summary>약속처방 재고를 다시 불러온다 (입고관리 후)</summary>
     public Task RefreshStockAsync() => _vm.LoadSetCodesCommand.ExecuteAsync(null);
 

@@ -104,6 +104,31 @@ public partial class InWarhItem : ObservableObject
     }
 }
 
+/// <summary>감액율 (pam.wb_bbasminusrate) 관리 그리드 행</summary>
+public partial class MinusRate : ObservableObject
+{
+    /// <summary>일련번호 (0 이면 아직 저장하지 않은 신규 행)</summary>
+    public long SeqNo { get; set; }
+
+    [ObservableProperty] private string _rateNm = string.Empty;
+    [ObservableProperty] private decimal _rate;
+    [ObservableProperty] private int _sortSeq;
+    [ObservableProperty] private bool _isUse = true;
+}
+
+/// <summary>수납정보 감액율 콤보박스 항목. Rate 가 null 이면 "직접 입력"(감액금액을 사용자가 입력)</summary>
+public record MinusRateOption(long SeqNo, string Name, decimal? Rate)
+{
+    public static readonly MinusRateOption Manual = new(0, "직접 입력", null);
+
+    public string DisplayName => Rate is decimal r
+        ? (string.IsNullOrWhiteSpace(Name) ? $"{r:0.##}%" : $"{Name} ({r:0.##}%)")
+        : Name;
+
+    /// <summary>콤보박스 항목의 접근성/자동화 이름도 표시 문자열로</summary>
+    public override string ToString() => DisplayName;
+}
+
 /// <summary>영양제 코드 (pam.wb_bherbcd) 편집용</summary>
 public partial class HerbCode : ObservableObject
 {

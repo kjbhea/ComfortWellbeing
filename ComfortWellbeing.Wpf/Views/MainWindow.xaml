@@ -33,6 +33,11 @@
                            Icon="{ui:SymbolIcon BoxArrowLeft24}"
                            Margin="0,0,8,0"
                            Click="OpenInWarh_Click" />
+                <ui:Button x:Name="BtnMinusRate"
+                           Content="감액율관리"
+                           Icon="{ui:SymbolIcon Tag24}"
+                           Margin="0,0,8,0"
+                           Click="OpenMinusRate_Click" />
                 <ui:Button x:Name="BtnSettings"
                            Content="환경설정"
                            Icon="{ui:SymbolIcon Settings24}"

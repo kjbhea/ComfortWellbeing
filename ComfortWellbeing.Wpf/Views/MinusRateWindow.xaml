@@ -1,0 +1,70 @@
+<ui:FluentWindow x:Class="ComfortWellbeing.Desktop.Views.MinusRateWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:vm="clr-namespace:ComfortWellbeing.Desktop.ViewModels"
+                 mc:Ignorable="d"
+                 d:DataContext="{d:DesignInstance vm:MinusRateViewModel}"
+                 Title="감액율관리"
+                 Width="760" Height="600" MinWidth="600" MinHeight="420"
+                 WindowStartupLocation="CenterOwner"
+                 ShowInTaskbar="False"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="감액율관리" ShowMinimize="False" />
+
+        <!-- 툴바 -->
+        <Grid Grid.Row="1" Margin="16,4,16,8">
+            <ui:TextBlock Text="감액율관리" FontTypography="Subtitle" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <ui:Button x:Name="BtnAdd" Content="추가" Icon="{ui:SymbolIcon Add24}" Margin="0,0,8,0" Command="{Binding AddCommand}" />
+                <ui:Button x:Name="BtnDelete" Content="삭제" Icon="{ui:SymbolIcon Delete24}" Margin="0,0,8,0" Appearance="Danger" Command="{Binding DeleteCommand}" />
+                <ui:Button x:Name="BtnSave" Content="저장" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Command="{Binding SaveCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <ui:Card Grid.Row="2" Margin="16,0,16,16" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <DockPanel>
+                <ui:TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap"
+                              Text="셀을 클릭해 수정 · 추가/삭제/수정 후 저장을 눌러야 반영됩니다 · 사용하지 않는 감액율은 수납정보 목록에 나오지 않습니다"
+                              Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                <ui:DataGrid x:Name="RateGrid"
+                             Style="{StaticResource ListGrid}"
+                             IsReadOnly="False"
+                             ItemsSource="{Binding Rates}"
+                             SelectedItem="{Binding SelectedRate}">
+                    <ui:DataGrid.Columns>
+                        <DataGridTextColumn Header="명칭" Width="*" Binding="{Binding RateNm}" />
+                        <DataGridTextColumn Header="감액율(%)" Width="120"
+                                            Binding="{Binding Rate, StringFormat={}{0:0.##}}"
+                                            ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
+                        <DataGridTextColumn Header="표시순서" Width="100" Binding="{Binding SortSeq}"
+                                            ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" />
+                        <DataGridTemplateColumn Header="사용" Width="70">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center" MinWidth="0"
+                                              IsChecked="{Binding IsUse, UpdateSourceTrigger=PropertyChanged}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </ui:DataGrid.Columns>
+                </ui:DataGrid>
+            </DockPanel>
+        </ui:Card>
+
+        <ui:ProgressRing Grid.Row="2" IsIndeterminate="True"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+    </Grid>
+</ui:FluentWindow>

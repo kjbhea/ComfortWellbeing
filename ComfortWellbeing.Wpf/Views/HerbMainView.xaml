@@ -244,11 +244,18 @@
 
                             <StackPanel>
                                 <ui:TextBlock Text="총계산금액" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <ui:TextBlock Text="{Binding CalcAmt, StringFormat={}{0:N0} 원}"
+                                <ui:TextBlock x:Name="CalcAmtText" Text="{Binding CalcAmt, StringFormat={}{0:N0} 원}"
                                            FontSize="22" HorizontalAlignment="Right" Margin="0,2,0,14" />
 
+                                <!-- 감액율: 선택하면 총계산금액 × 감액율 을 감액금액에 표시. 감액금액을 직접 입력하면 "직접 입력" -->
+                                <ui:TextBlock Text="감액율" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,0,4" />
+                                <ComboBox x:Name="MinusRateCombo" Margin="0,0,0,14" HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding MinusRates}"
+                                          SelectedItem="{Binding SelectedMinusRate}"
+                                          DisplayMemberPath="DisplayName" />
+
                                 <ui:TextBlock Text="감액금액" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,0,4" />
-                                <ui:NumberBox Value="{Binding MinusAmt, Converter={StaticResource LongToDouble}, UpdateSourceTrigger=PropertyChanged}"
+                                <ui:NumberBox x:Name="MinusAmtBox" Value="{Binding MinusAmt, Converter={StaticResource LongToDouble}, UpdateSourceTrigger=PropertyChanged}"
                                               Minimum="0" MaxDecimalPlaces="0" SmallChange="1000" LargeChange="10000"
                                               SpinButtonPlacementMode="Inline"
                                               FontSize="18" Margin="0,0,0,14" />
@@ -266,7 +273,7 @@
                                 <Separator Margin="0,0,0,12" />
 
                                 <ui:TextBlock Text="받을금액" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <ui:TextBlock Text="{Binding PayAmt, StringFormat={}{0:N0} 원}"
+                                <ui:TextBlock x:Name="PayAmtText" Text="{Binding PayAmt, StringFormat={}{0:N0} 원}"
                                            FontSize="32" FontWeight="Bold" HorizontalAlignment="Right"
                                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
                                            Margin="0,2,0,12" />

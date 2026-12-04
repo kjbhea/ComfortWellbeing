@@ -25,6 +25,15 @@ public partial class MainWindow : FluentWindow
         if (window.StockChanged) await MainView.RefreshStockAsync();
     }
 
+    private async void OpenMinusRate_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new MinusRateWindow { Owner = this };
+        window.ShowDialog();
+
+        // 감액율이 바뀌었으면 수납정보 감액율 목록을 다시 불러온다
+        if (window.Changed) await MainView.RefreshMinusRatesAsync();
+    }
+
     private void OpenSettings_Click(object sender, RoutedEventArgs e)
     {
         var window = new SettingsWindow { Owner = this };

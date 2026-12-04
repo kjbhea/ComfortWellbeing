@@ -26,12 +26,14 @@ public partial class HerbMainViewModel : ViewModelBase
     private readonly HerbCodeRepository _herbRepo = new();
     private readonly PatientMemoRepository _memoRepo = new();
     private readonly StockRepository _stockRepo = new();
+    private readonly MinusRateRepository _minusRateRepo = new();
 
-    /// <summary>프로그램 시작 시 1회: 일일재고집계 후 약속처방 조회</summary>
+    /// <summary>프로그램 시작 시 1회: 일일재고집계 후 약속처방 조회, 감액율 목록 조회</summary>
     public async Task InitializeAsync()
     {
         await RunAsync(_stockRepo.EnsureDailyStockAsync);
         await LoadSetCodesCommand.ExecuteAsync(null);
+        await LoadMinusRatesAsync();
     }
 
     public HerbMainViewModel()
@@ -427,6 +429,50 @@ public partial class HerbMainViewModel : ViewModelBase
         if (ok) await Dialog.InfoAsync("수납 완료");
     }
 
+    #region 감액율
+
+    /// <summary>감액율 콤보박스 목록: "직접 입력" + 사용 중인 감액율 (wb_bbasminusrate)</summary>
+    public ObservableCollection<MinusRateOption> MinusRates { get; } = new() { MinusRateOption.Manual };
+
+    [ObservableProperty] private MinusRateOption _selectedMinusRate = MinusRateOption.Manual;
+
+    /// <summary>감액율로 감액금액을 계산해 넣는 중 (사용자 직접 입력과 구분)</summary>
+    private bool _applyingRate;
+
+    public async Task LoadMinusRatesAsync()
+    {
+        var selectedSeq = SelectedMinusRate.SeqNo;
+        List<MinusRateOption>? list = null;
+        if (!await RunAsync(async () => list = await _minusRateRepo.FindOptionsAsync())) return;
+
+        // 콤보박스가 선택한 항목을 목록에서 지우면 선택이 풀리므로, 먼저 "직접 입력"을 선택해 두고
+        // 첫 항목("직접 입력")은 그대로 둔 채 나머지만 바꾼다
+        _applyingRate = true;
+        SelectedMinusRate = MinusRateOption.Manual;
+        _applyingRate = false;
+        while (MinusRates.Count > 1) MinusRates.RemoveAt(MinusRates.Count - 1);
+        foreach (var o in list!) MinusRates.Add(o);
+
+        // 선택했던 감액율이 남아 있으면 다시 선택(바뀐 감액율로 다시 계산), 없으면 직접 입력
+        SelectedMinusRate = MinusRates.FirstOrDefault(o => o.SeqNo == selectedSeq) ?? MinusRateOption.Manual;
+        Recalculate();
+    }
+
+    /// <summary>감액율 선택 → 감액금액 = 총계산금액 × 감액율 (원 미만 절사)</summary>
+    partial void OnSelectedMinusRateChanged(MinusRateOption value)
+    {
+        if (value is null)
+        {
+            SelectedMinusRate = MinusRateOption.Manual; // 목록을 다시 채우는 동안 선택이 비는 경우
+            return;
+        }
+        Recalculate();
+    }
+
+    private static long RateAmount(long calcAmt, decimal rate) => (long)Math.Floor(calcAmt * rate / 100m);
+
+    #endregion
+
     partial void OnMinusAmtChanged(long value)
     {
         if (value < 0 || value > CalcAmt)
@@ -435,13 +481,20 @@ public partial class HerbMainViewModel : ViewModelBase
             _ = Dialog.InfoAsync("감액금액은 총계산금액보다 클 수 없습니다.");
             return;
         }
-        Recalculate();
+
+        // 감액금액을 직접 입력하면 감액율 선택을 "직접 입력"으로 바꾼다
+        if (!_applyingRate && SelectedMinusRate.Rate is not null && value != RateAmount(CalcAmt, SelectedMinusRate.Rate.Value))
+        {
+            SelectedMinusRate = MinusRateOption.Manual;
+        }
+        PayAmt = CalcAmt - MinusAmt;
     }
 
     private void ResetOrder()
     {
         Orders.Clear();
         OrderDate = DateTime.Today;
+        SelectedMinusRate = MinusRateOption.Manual;
         MinusAmt = 0;
         Account = PayAccount.Card;
         Recalculate();
@@ -472,7 +525,18 @@ public partial class HerbMainViewModel : ViewModelBase
     private void Recalculate()
     {
         CalcAmt = Orders.Sum(o => o.CalcAmt);
-        if (MinusAmt > CalcAmt) MinusAmt = 0;
+
+        if (SelectedMinusRate?.Rate is decimal rate)
+        {
+            // 감액율 선택 중: 처방내역이 바뀌어도 총계산금액에 맞춰 감액금액을 다시 계산
+            _applyingRate = true;
+            MinusAmt = RateAmount(CalcAmt, rate);
+            _applyingRate = false;
+        }
+        else if (MinusAmt > CalcAmt)
+        {
+            MinusAmt = 0;
+        }
         PayAmt = CalcAmt - MinusAmt;
     }
 
