@@ -1,0 +1,11 @@
+# 빌드 결과물
+bin/
+obj/
+
+# Visual Studio 캐시 / 사용자별 설정
+.vs/
+*.user
+*.suo
+
+# 실제 DB 비밀번호가 들어가는 로컬 설정 (커밋 금지)
+appsettings.local.json
