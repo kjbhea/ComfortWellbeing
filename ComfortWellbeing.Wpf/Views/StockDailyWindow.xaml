@@ -17,21 +17,21 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <ui:TitleBar Grid.Row="0" Title="재고관리" Style="{StaticResource SubTitleBar}" ShowMinimize="False" />
 
-        <!-- 툴바: 수정·저장만 (신규/삭제 없음) -->
-        <Grid Grid.Row="1" Margin="16,12,16,8">
+        <!-- 하단 버튼: 수정·저장만 (신규/삭제 없음) -->
+        <Grid Grid.Row="2" Margin="16,0,16,16">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <ui:Button x:Name="BtnSave" Content="저장" Icon="{ui:SymbolIcon Save24}" Appearance="Primary"
+                <ui:Button MinWidth="96" x:Name="BtnSave" Content="저장" Icon="{ui:SymbolIcon Save24}" Appearance="Primary"
                            Command="{Binding SaveCommand}" />
             </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="2" Margin="16,0,16,16">
+        <Grid Grid.Row="1" Margin="16,12,16,12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="320" />
                 <ColumnDefinition Width="12" />

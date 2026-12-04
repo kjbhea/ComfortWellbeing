@@ -17,22 +17,22 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <ui:TitleBar Grid.Row="0" Title="감액율관리" Style="{StaticResource SubTitleBar}" ShowMinimize="False" />
 
-        <!-- 툴바 -->
-        <Grid Grid.Row="1" Margin="16,12,16,8">
+        <!-- 하단 버튼 -->
+        <Grid Grid.Row="2" Margin="16,0,16,16">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <ui:Button x:Name="BtnAdd" Content="추가" Icon="{ui:SymbolIcon Add24}" Margin="0,0,8,0" Command="{Binding AddCommand}" />
-                <ui:Button x:Name="BtnDelete" Content="삭제" Icon="{ui:SymbolIcon Delete24}" Margin="0,0,8,0" Appearance="Danger" Command="{Binding DeleteCommand}" />
-                <ui:Button x:Name="BtnSave" Content="저장" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Command="{Binding SaveCommand}" />
+                <ui:Button MinWidth="96" x:Name="BtnAdd" Content="추가" Icon="{ui:SymbolIcon Add24}" Margin="0,0,8,0" Command="{Binding AddCommand}" />
+                <ui:Button MinWidth="96" x:Name="BtnDelete" Content="삭제" Icon="{ui:SymbolIcon Delete24}" Margin="0,0,8,0" Appearance="Danger" Command="{Binding DeleteCommand}" />
+                <ui:Button MinWidth="96" x:Name="BtnSave" Content="저장" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Command="{Binding SaveCommand}" />
             </StackPanel>
         </Grid>
 
-        <ui:Card Grid.Row="2" Margin="16,0,16,16" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <ui:Card Grid.Row="1" Margin="16,12,16,12" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
             <DockPanel>
                 <ui:TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap"
                               Text="셀을 클릭해 수정 · 추가/삭제/수정 후 저장을 눌러야 반영됩니다 · 사용하지 않는 감액율은 수납정보 목록에 나오지 않습니다"
@@ -62,7 +62,7 @@
             </DockPanel>
         </ui:Card>
 
-        <ui:ProgressRing Grid.Row="2" IsIndeterminate="True"
+        <ui:ProgressRing Grid.Row="1" IsIndeterminate="True"
                          HorizontalAlignment="Center" VerticalAlignment="Center"
                          Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
     </Grid>

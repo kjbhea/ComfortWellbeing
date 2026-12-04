@@ -12,14 +12,14 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <ui:TitleBar x:Name="TitleBarControl" Grid.Row="0" Title="미리보기" Style="{StaticResource SubTitleBar}" ShowMinimize="False" />
 
-        <!-- 툴바 -->
-        <Grid Grid.Row="1" Margin="16,12,16,8">
+        <!-- 하단 버튼 -->
+        <Grid Grid.Row="2" Margin="16,0,16,16">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button x:Name="BtnPrint" Content="인쇄" Icon="{ui:SymbolIcon Print24}" Appearance="Primary"
                            MinWidth="96" Margin="0,0,8,0" Click="Print_Click" />
@@ -28,7 +28,7 @@
         </Grid>
 
         <!-- 문서 미리보기: 용지는 흰색으로 그대로 보여준다 -->
-        <Border Grid.Row="2" Margin="16,0,16,16" CornerRadius="8" ClipToBounds="True"
+        <Border Grid.Row="1" Margin="16,12,16,12" CornerRadius="8" ClipToBounds="True"
                 Background="{DynamicResource ControlFillColorSecondaryBrush}">
             <DocumentViewer x:Name="Viewer" ShowPageBorders="True" />
         </Border>
