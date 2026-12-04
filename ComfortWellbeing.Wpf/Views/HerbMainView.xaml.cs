@@ -163,6 +163,23 @@ public partial class HerbMainView : UserControl
         window.ShowDialog();
     }
 
+    /// <summary>영수증 출력 (구매 탭): 방금 수납한 영수, 없으면 가장 최근 정상 영수</summary>
+    private async void PrintReceipt_Click(object sender, RoutedEventArgs e)
+        => ShowReceipt(await _vm.PrepareLatestReceiptPrintAsync());
+
+    /// <summary>영수증 출력 (수납기록 탭): 선택한 영수</summary>
+    private async void PrintSelectedReceipt_Click(object sender, RoutedEventArgs e)
+        => ShowReceipt(await _vm.PrepareSelectedReceiptPrintAsync());
+
+    private void ShowReceipt(ReceiptPrint? data)
+    {
+        if (data is null) return;
+
+        var document = Services.ReceiptDocument.Create(data, DateTime.Now);
+        var window = new PrintPreviewWindow(document, $"영수증 - 영수번호 {data.Receipt.RcpNo}") { Owner = Window.GetWindow(this) };
+        window.ShowDialog();
+    }
+
     private static string? HerbCdOf(object? item) => item switch
     {
         SetCode s => s.HerbCd,

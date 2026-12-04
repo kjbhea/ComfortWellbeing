@@ -17,6 +17,7 @@
             <conv:InverseBoolConverter x:Key="InverseBool" />
             <BooleanToVisibilityConverter x:Key="BoolToVis" />
             <conv:NullToVisibilityConverter x:Key="NullToVis" />
+            <conv:NotNullConverter x:Key="NotNull" />
 
             <!-- 날짜 선택: WPF-UI CalendarDatePicker 버튼에 선택 날짜(yyyy-MM-dd)를 표시 -->
             <Style x:Key="DateField" TargetType="ui:CalendarDatePicker" BasedOn="{StaticResource DefaultUiCalendarDatePickerStyle}">
@@ -33,6 +34,12 @@
                 <Setter Property="IsTodayHighlighted" Value="True" />
             </Style>
 
+            <!-- 그리드 헤더: 시안의 연한 강조 배경 -->
+            <Style x:Key="GridHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultUiDataGridColumnHeaderStyle}">
+                <Setter Property="Background" Value="{DynamicResource GridHeaderBrush}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+
             <!-- 공통 그리드 -->
             <Style x:Key="ListGrid" TargetType="ui:DataGrid" BasedOn="{StaticResource DefaultUiDataGridStyle}">
                 <Setter Property="AutoGenerateColumns" Value="False" />
@@ -45,6 +52,7 @@
                 <!-- 선택 시 WPF-UI 행 스타일의 선택 표시줄 만큼 행이 넓어져 가로 스크롤이 생기는 것을 방지.
                      열은 * 너비로 화면에 맞추므로 가로 스크롤이 필요 없다. -->
                 <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+                <Setter Property="ColumnHeaderStyle" Value="{StaticResource GridHeader}" />
             </Style>
 
             <Style x:Key="RightCell" TargetType="TextBlock" BasedOn="{StaticResource DefaultDataGridTextElementStyle}">
@@ -52,13 +60,160 @@
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
             <!-- 숫자 열 헤더: 값과 같이 오른쪽 정렬 -->
-            <Style x:Key="RightHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultUiDataGridColumnHeaderStyle}">
+            <Style x:Key="RightHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeader}">
                 <Setter Property="HorizontalContentAlignment" Value="Right" />
             </Style>
             <Style x:Key="CenterCell" TargetType="TextBlock" BasedOn="{StaticResource DefaultDataGridTextElementStyle}">
                 <Setter Property="HorizontalAlignment" Value="Center" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
+
+            <!-- ================= 메인화면 시안 (DesignBrushes 색을 DynamicResource 로 참조) ================= -->
+            <conv:HerbColorConverter x:Key="HerbColor" />
+
+            <!-- 카드 패널 -->
+            <Style x:Key="Panel" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource PanelBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+
+            <!-- 환자정보 값 상자 (라벨 + 값) -->
+            <Style x:Key="FieldBox" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource PanelBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="12,7" />
+                <Setter Property="Margin" Value="0,0,0,8" />
+            </Style>
+            <Style x:Key="FieldLabel" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Setter Property="Margin" Value="0,0,0,2" />
+            </Style>
+            <Style x:Key="FieldValue" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="MinHeight" Value="20" />
+            </Style>
+
+            <!-- 패널 제목 -->
+            <Style x:Key="PanelTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <!-- 파란 상단 바 위 버튼 (반투명 흰색) -->
+            <Style x:Key="HeaderButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                <Setter Property="Background" Value="#26FFFFFF" />
+                <Setter Property="MouseOverBackground" Value="#40FFFFFF" />
+                <Setter Property="PressedBackground" Value="#1AFFFFFF" />
+                <Setter Property="BorderBrush" Value="#33FFFFFF" />
+                <Setter Property="MouseOverBorderBrush" Value="#59FFFFFF" />
+                <Setter Property="PressedBorderBrush" Value="#33FFFFFF" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="PressedForeground" Value="White" />
+                <Setter Property="Padding" Value="14,7" />
+                <Setter Property="Margin" Value="8,0,0,0" />
+            </Style>
+
+            <!-- 테두리 버튼 (주소출력, 메모 저장, 영수증 출력) -->
+            <Style x:Key="OutlineButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="MouseOverBackground" Value="{DynamicResource AccentSoftBrush}" />
+                <Setter Property="PressedBackground" Value="{DynamicResource AccentSoftBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentTextBrush}" />
+                <Setter Property="MouseOverBorderBrush" Value="{DynamicResource AccentTextBrush}" />
+                <Setter Property="PressedBorderBrush" Value="{DynamicResource AccentTextBrush}" />
+                <Setter Property="BorderThickness" Value="1.5" />
+                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                <Setter Property="PressedForeground" Value="{DynamicResource AccentTextBrush}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="Height" Value="42" />
+            </Style>
+
+            <!-- 작은 아이콘 버튼 (수량 −/+, 행 삭제) -->
+            <Style x:Key="IconButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Width" Value="28" />
+                <Setter Property="Height" Value="28" />
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </Style>
+
+            <!-- 업무 탭: 알약 모양 버튼 -->
+            <Style x:Key="PillTabs" TargetType="TabControl">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TabControl">
+                            <DockPanel>
+                                <TabPanel DockPanel.Dock="Top" IsItemsHost="True" Margin="0,0,0,12" KeyboardNavigation.TabIndex="1" />
+                                <!-- 이름이 PART_SelectedContentHost 여야 탭 내용이 접근성(UI 자동화) 트리에 노출된다 -->
+                                <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+                            </DockPanel>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="ItemContainerStyle">
+                    <Setter.Value>
+                        <Style TargetType="TabItem">
+                            <Setter Property="Cursor" Value="Hand" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="TabItem">
+                                        <Border x:Name="Bd" Margin="0,0,8,0" Padding="22,8" CornerRadius="10" MinWidth="110"
+                                                Background="{DynamicResource PanelBrush}"
+                                                BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1">
+                                            <ContentPresenter x:Name="Tx" ContentSource="Header" TextElement.FontSize="15" TextElement.FontWeight="Bold"
+                                                       HorizontalAlignment="Center"
+                                                       TextElement.Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                <Setter TargetName="Tx" Property="TextElement.Foreground" Value="White" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- 영양제 병 아이콘 (DataContext 의 HerbCd 로 색 결정) -->
+            <DataTemplate x:Key="HerbIcon">
+                <Border Width="34" Height="34" CornerRadius="9" HorizontalAlignment="Center"
+                        Background="{Binding HerbCd, Converter={StaticResource HerbColor}, ConverterParameter=bg}">
+                    <Canvas Width="16" Height="22">
+                        <Rectangle Canvas.Left="4" Canvas.Top="0" Width="8" Height="4" RadiusX="1.5" RadiusY="1.5"
+                                   Fill="{Binding HerbCd, Converter={StaticResource HerbColor}, ConverterParameter=cap}" />
+                        <Rectangle Canvas.Left="1" Canvas.Top="4.5" Width="14" Height="17" RadiusX="3.5" RadiusY="3.5"
+                                   Fill="{Binding HerbCd, Converter={StaticResource HerbColor}, ConverterParameter=body}" />
+                        <Rectangle Canvas.Left="1" Canvas.Top="10" Width="14" Height="6"
+                                   Fill="{Binding HerbCd, Converter={StaticResource HerbColor}, ConverterParameter=label}" />
+                    </Canvas>
+                </Border>
+            </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

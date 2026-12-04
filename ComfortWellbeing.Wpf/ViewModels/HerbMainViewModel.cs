@@ -419,6 +419,74 @@ public partial class HerbMainViewModel : ViewModelBase
         if (item is not null) Orders.Remove(item);
     }
 
+    /// <summary>처방내역 총 수량</summary>
+    public long TotalQty => Orders.Sum(o => o.Qty);
+
+    /// <summary>처방내역 전체 삭제</summary>
+    [RelayCommand]
+    private void ClearOrders() => Orders.Clear();
+
+    /// <summary>수량 + (같은 코드 합계가 재고를 넘으면 LimitQty 가 재고까지로 되돌리고 안내)</summary>
+    [RelayCommand]
+    private void IncreaseQty(OrderItem? item)
+    {
+        if (item is not null) item.Qty++;
+    }
+
+    /// <summary>수량 − (1 미만으로는 줄이지 않는다. 빼려면 삭제)</summary>
+    [RelayCommand]
+    private void DecreaseQty(OrderItem? item)
+    {
+        if (item is not null && item.Qty > 1) item.Qty--;
+    }
+
+    #region 영수증 출력
+
+    /// <summary>이번에 수납한 영수번호 (영수증 출력 기본 대상)</summary>
+    private long _lastPaidRcpNo;
+
+    /// <summary>
+    /// 구매 탭 영수증 출력 대상: 이 화면에서 방금 수납한 영수, 없으면 환자의 가장 최근 정상 영수.
+    /// 출력할 영수가 없으면 안내 후 null.
+    /// </summary>
+    public async Task<ReceiptPrint?> PrepareLatestReceiptPrintAsync()
+    {
+        if (!HasPatient)
+        {
+            await Dialog.InfoAsync("환자를 먼저 조회하세요.");
+            return null;
+        }
+
+        var target = Receipts.FirstOrDefault(r => r.RcpNo == _lastPaidRcpNo && !r.IsCanceled)
+                     ?? Receipts.FirstOrDefault(r => !r.IsCanceled);
+        if (target is null)
+        {
+            await Dialog.InfoAsync("출력할 수납 내역이 없습니다.\n수납 후 영수증을 출력하세요.");
+            return null;
+        }
+        return await PrepareReceiptPrintAsync(target);
+    }
+
+    /// <summary>수납기록 탭에서 선택한 영수 출력</summary>
+    public async Task<ReceiptPrint?> PrepareSelectedReceiptPrintAsync()
+    {
+        if (SelectedReceipt is null)
+        {
+            await Dialog.InfoAsync("출력할 영수를 선택하세요.");
+            return null;
+        }
+        return await PrepareReceiptPrintAsync(SelectedReceipt);
+    }
+
+    private async Task<ReceiptPrint?> PrepareReceiptPrintAsync(Receipt receipt)
+    {
+        List<OrderItem>? orders = null;
+        if (!await RunAsync(async () => orders = await _receiptRepo.FindOrdersAsync(receipt.RcpNo))) return null;
+        return new ReceiptPrint(Patient, receipt, orders!);
+    }
+
+    #endregion
+
     [RelayCommand]
     private async Task PayAsync()
     {
@@ -468,7 +536,7 @@ public partial class HerbMainViewModel : ViewModelBase
 
         var ok = await RunAsync(async () =>
         {
-            await _receiptRepo.PayAsync(req);
+            _lastPaidRcpNo = await _receiptRepo.PayAsync(req);
             ResetOrder();
             await LoadReceiptsCoreAsync();
             await LoadSetCodesCoreAsync(); // 사용량 반영
@@ -556,12 +624,14 @@ public partial class HerbMainViewModel : ViewModelBase
             foreach (OrderItem o in e.NewItems) o.PropertyChanged += OnOrderItemChanged;
 
         Recalculate();
+        OnPropertyChanged(nameof(TotalQty));
         RefreshAvailability();
     }
 
     private void OnOrderItemChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(OrderItem.CalcAmt)) Recalculate();
+        if (e.PropertyName == nameof(OrderItem.Qty)) OnPropertyChanged(nameof(TotalQty));
         if (e.PropertyName == nameof(OrderItem.Qty) && sender is OrderItem item)
         {
             LimitQty(item);

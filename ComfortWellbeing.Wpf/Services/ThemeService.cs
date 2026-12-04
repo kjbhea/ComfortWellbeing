@@ -45,14 +45,14 @@ public static class ThemeService
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "ComfortWellbeing", "settings.json");
 
-    // 파일에 항목이 빠져 있으면 기본값(다크 + 블루) 사용
+    // 파일에 항목이 빠져 있으면 기본값(시안: 라이트 + 블루) 사용
     private sealed record UserSettings(AppThemeMode Theme = DefaultMode, AppAccent Accent = DefaultAccent);
 
     /// <summary>선택 가능한 강조색 목록</summary>
     public static IReadOnlyList<AccentOption> Accents { get; } = new[]
     {
         new AccentOption(AppAccent.System, "시스템", default),
-        new AccentOption(AppAccent.Blue, "블루", Color.FromRgb(0x00, 0x78, 0xD4)),
+        new AccentOption(AppAccent.Blue, "블루", Color.FromRgb(0x14, 0x62, 0xD6)),
         new AccentOption(AppAccent.Green, "그린", Color.FromRgb(0x10, 0x7C, 0x10)),
         new AccentOption(AppAccent.Teal, "틸", Color.FromRgb(0x03, 0x83, 0x87)),
         new AccentOption(AppAccent.Purple, "퍼플", Color.FromRgb(0x87, 0x64, 0xB8)),
@@ -67,12 +67,12 @@ public static class ThemeService
     private static bool _listening;
 
     /// <summary>설정값이 없을 때의 기본 테마</summary>
-    public const AppThemeMode DefaultMode = AppThemeMode.Dark;
+    public const AppThemeMode DefaultMode = AppThemeMode.Light;
 
     /// <summary>설정값이 없을 때의 기본 강조색</summary>
     public const AppAccent DefaultAccent = AppAccent.Blue;
 
-    /// <summary>저장된 설정을 불러온다. 없거나 읽을 수 없으면 기본값(다크 + 블루).</summary>
+    /// <summary>저장된 설정을 불러온다. 없거나 읽을 수 없으면 기본 테마(시안: 라이트 + 블루).</summary>
     public static (AppThemeMode Mode, AppAccent Accent) Load()
     {
         try
@@ -116,6 +116,7 @@ public static class ThemeService
         }
         ApplicationAccentColorManager.Apply(ColorOf(accent), theme, false, accent == AppAccent.System);
         ApplicationThemeManager.Apply(theme, Backdrop, false);
+        DesignBrushes.Apply(theme, ColorOf(accent));
 
         // Windows 테마/강조색 변경 감지 → 시스템 설정을 쓰는 항목이 있으면 다시 적용
         if (!_listening)

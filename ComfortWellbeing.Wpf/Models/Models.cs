@@ -77,9 +77,16 @@ public partial class SetCode : ObservableObject
     /// <summary>처방 가능 수량 = 현재 재고 - 처방내역에 담은 수량</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSoldOut))]
+    [NotifyPropertyChangedFor(nameof(StockLevel))]
     private long _availCnt;
 
     public bool IsSoldOut => AvailCnt <= 0;
+
+    /// <summary>재고 배지 단계: Ok(넉넉) / Low(5개 이하) / Out(품절)</summary>
+    public string StockLevel => AvailCnt <= 0 ? "Out" : AvailCnt <= LowStock ? "Low" : "Ok";
+
+    /// <summary>재고 부족(주황 배지) 기준 수량</summary>
+    public const long LowStock = 5;
 }
 
 /// <summary>입고관리: 저장된 입고일자 (pam.wb_inwarh 일자별 합계)</summary>
@@ -153,3 +160,6 @@ public partial class HerbCode : ObservableObject
         AplToDate = "99991231",
     };
 }
+
+/// <summary>영수증 출력 자료: 환자정보 + 영수정보 + 처방정보</summary>
+public record ReceiptPrint(Patient Patient, Receipt Receipt, IReadOnlyList<OrderItem> Orders);

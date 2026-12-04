@@ -60,3 +60,52 @@ public class NullToVisibilityConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         => throw new NotSupportedException();
 }
+
+/// <summary>
+/// 처방코드별 영양제 병 아이콘 색. 같은 코드는 항상 같은 색 (코드 글자 합으로 팔레트 선택).
+/// ConverterParameter: cap(뚜껑) / body(병) / label(라벨) / bg(배경)
+/// </summary>
+public class HerbColorConverter : IValueConverter
+{
+    private static readonly string[][] Palettes =
+    {
+        new[] { "#E8590C", "#F59F00", "#FFF3BF", "#33F59F00" }, // 오렌지
+        new[] { "#1C3D7A", "#2F6FD6", "#DBE8FF", "#332F6FD6" }, // 블루
+        new[] { "#2B8A3E", "#40C057", "#EBFBEE", "#3340C057" }, // 그린
+        new[] { "#5F3DC4", "#845EF7", "#F3F0FF", "#33845EF7" }, // 퍼플
+        new[] { "#0B7285", "#15AABF", "#E3FAFC", "#3315AABF" }, // 틸
+        new[] { "#A61E4D", "#E64980", "#FFF0F6", "#33E64980" }, // 핑크
+    };
+
+    private static readonly Dictionary<string, System.Windows.Media.Brush> Cache = new();
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var code = value as string ?? string.Empty;
+        var part = parameter as string ?? "body";
+        var palette = Palettes[code.Sum(ch => ch) % Palettes.Length];
+        var hex = part switch { "cap" => palette[0], "label" => palette[2], "bg" => palette[3], _ => palette[1] };
+
+        lock (Cache)
+        {
+            if (!Cache.TryGetValue(hex, out var brush))
+            {
+                brush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
+                brush.Freeze();
+                Cache[hex] = brush;
+            }
+            return brush;
+        }
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
+/// <summary>값이 있으면 true (선택 항목이 있을 때만 버튼 활성화 등)</summary>
+public class NotNullConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is not null;
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}
